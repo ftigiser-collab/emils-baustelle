@@ -130,6 +130,14 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Roboto","S
 <div id="parent"></div>
 <script>
 'use strict';
+/* Sichtbare Fehleranzeige (für die Fehlersuche auf dem Handy) */
+function showErr(msg) {
+  let d = document.getElementById('err');
+  if (!d) { d = document.createElement('div'); d.id = 'err'; d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#b71c1c;color:#fff;font:14px/1.35 system-ui,sans-serif;padding:10px 12px;border-radius:10px;white-space:pre-wrap;user-select:text;-webkit-user-select:text'; document.body.appendChild(d); }
+  d.textContent = (d.textContent ? d.textContent + '\n' : 'Fehler – bitte Screenshot an Papa/Claude:\n') + msg;
+}
+addEventListener('error', e => showErr((e.message || 'Fehler') + ' (Zeile ' + (e.lineno || '?') + ')'));
+addEventListener('unhandledrejection', e => { if (e.reason && e.reason.message === 'abort') return; showErr('Promise: ' + (e.reason && (e.reason.message || e.reason))); });
 /* =========================================================
    Emils Baustelle – Lernspiel für Kleinkinder (2–4 Jahre)
    Single-File-PWA, offline, ohne Bibliotheken
@@ -500,12 +508,20 @@ function projectSvg(p, s, withBruno = true, ground = true, vb = '0 0 500 400') {
 }
 
 /* ---------- Bühne & DOM-Helfer ---------- */
+/* Android meldet beim Start einer Vollbild-PWA manchmal kurz 0×0 → dann neu versuchen und laufend nachprüfen */
+let fitW = 0, fitH = 0;
 function fit() {
-  const vw = innerWidth, vh = innerHeight, s = Math.min(vw / 1600, vh / 900);
+  const de = document.documentElement, vv = window.visualViewport;
+  const vw = innerWidth || de.clientWidth || (vv && vv.width) || 0, vh = innerHeight || de.clientHeight || (vv && vv.height) || 0;
+  if (vw < 50 || vh < 50) { setTimeout(fit, 120); return; }
+  fitW = vw; fitH = vh;
+  const s = Math.min(vw / 1600, vh / 900);
   S.scale = s; const ox = (vw - 1600 * s) / 2, oy = (vh - 900 * s) / 2;
   stage.style.transform = `translate(${ox}px,${oy}px) scale(${s})`;
-  $('#bg').style.setProperty('--g', ((oy + 620 * s) / vh * 100).toFixed(2) + '%');
+  const g = (oy + 620 * s) / vh * 100;
+  if (isFinite(g)) $('#bg').style.setProperty('--g', g.toFixed(2) + '%');
 }
+setInterval(() => { const vw = innerWidth || document.documentElement.clientWidth, vh = innerHeight || document.documentElement.clientHeight; if (vw !== fitW || vh !== fitH) fit(); }, 400);
 function E(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 function put(node, x, y, w, h, parent = stage) { node.classList.add('abs'); node.style.left = x + 'px'; node.style.top = y + 'px'; if (w != null) node.style.width = w + 'px'; if (h != null) node.style.height = h + 'px'; parent.appendChild(node); return node; }
 function svgBox(svg, x, y, w, h, cls = '', parent) { return put(E('div', 'svgbox ' + cls, svg), x, y, w, h, parent); }
@@ -1365,6 +1381,8 @@ function alertRow(row, msg) { const d = E('div', 'muted', msg); d.style.color = 
    START
    ========================================================= */
 addEventListener('resize', fit);
+if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+if (window.ResizeObserver) new ResizeObserver(() => fit()).observe(document.documentElement);
 addEventListener('pointerup', () => SFX.init(), true);
 addEventListener('orientationchange', () => setTimeout(fit, 200));
 addEventListener('popstate', () => {
@@ -1376,8 +1394,8 @@ document.addEventListener('contextmenu', e => { if (!$('#parent').classList.cont
 if ('speechSynthesis' in window) { Voice.pickVoice(); speechSynthesis.onvoiceschanged = () => Voice.pickVoice(); }
 (async () => {
   fit();
-  await VDB.open();
-  for (const [k, b] of await VDB.all()) Voice.setRec(k, b);
+  /* Datenbank darf den Start nie blockieren */
+  try { await Promise.race([VDB.open(), new Promise(r => setTimeout(r, 1500))]); for (const [k, b] of await Promise.race([VDB.all(), new Promise(r => setTimeout(() => r([]), 1500))])) Voice.setRec(k, b); } catch (e) { console.error(e); }
   const tg = Q.get('test');
   if (tg && GAMES[tg]) {
     newSes(); S.inSession = true; S.t0 = Date.now(); S.stN = 1; S.stIdx = 0;
