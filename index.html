@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#7cc8f5">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Emils Baustelle</title>
@@ -11,12 +11,13 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Roboto","Segoe UI",sans-serif;background:#7cc8f5;touch-action:none;overscroll-behavior:none}
-#bg{position:fixed;inset:0;--g:68.9%;background:linear-gradient(to bottom,#6ec3f4 0%,#c9ecff var(--g),#86c548 var(--g),#6fa83a calc(var(--g) + 2.6%),#8d6e63 calc(var(--g) + 2.7%),#74574b 100%)}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overflow:clip;position:fixed;inset:0;font-family:system-ui,"Roboto","Segoe UI",sans-serif;background:#7cc8f5;touch-action:none;overscroll-behavior:none}
+#view{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;overflow:clip;contain:strict}
+#bg{position:absolute;inset:0;overflow:hidden;--g:68.9%;background:linear-gradient(to bottom,#6ec3f4 0%,#c9ecff var(--g),#86c548 var(--g),#6fa83a calc(var(--g) + 2.6%),#8d6e63 calc(var(--g) + 2.7%),#74574b 100%)}
 .cloud{position:absolute;background:#fff;border-radius:60px;opacity:.85;animation:drift 90s linear infinite}
 .cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
 .cloud::before{width:55%;height:150%;left:15%;top:-60%}.cloud::after{width:40%;height:120%;left:48%;top:-40%}
-@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(100vw)}}
 #stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;touch-action:none}
 .abs{position:absolute}
 .svgbox svg{width:100%;height:100%;display:block;overflow:visible}
@@ -124,8 +125,8 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Roboto","S
 </style>
 </head>
 <body>
-<div id="bg"><div class="cloud" style="width:180px;height:56px;top:9%;animation-delay:-20s"></div><div class="cloud" style="width:130px;height:42px;top:22%;animation-delay:-62s;animation-duration:120s"></div><div class="cloud" style="width:220px;height:64px;top:4%;animation-delay:-80s;animation-duration:140s"></div></div>
-<div id="stage"></div>
+<div id="view"><div id="bg"><div class="cloud" style="width:180px;height:56px;top:9%;animation-delay:-20s"></div><div class="cloud" style="width:130px;height:42px;top:22%;animation-delay:-62s;animation-duration:120s"></div><div class="cloud" style="width:220px;height:64px;top:4%;animation-delay:-80s;animation-duration:140s"></div></div>
+<div id="stage"></div></div>
 <div id="rotate"><div class="ph">📱</div><div>Bitte das Handy quer halten</div></div>
 <div id="parent"></div>
 <script>
@@ -510,18 +511,24 @@ function projectSvg(p, s, withBruno = true, ground = true, vb = '0 0 500 400') {
 /* ---------- Bühne & DOM-Helfer ---------- */
 /* Android meldet beim Start einer Vollbild-PWA manchmal kurz 0×0 → dann neu versuchen und laufend nachprüfen */
 let fitW = 0, fitH = 0;
-function fit() {
+function viewSize() {
   const de = document.documentElement, vv = window.visualViewport;
-  const vw = innerWidth || de.clientWidth || (vv && vv.width) || 0, vh = innerHeight || de.clientHeight || (vv && vv.height) || 0;
+  // sichtbarer Bereich: der kleinste plausible Wert gewinnt, damit nie etwas abgeschnitten wird
+  const ws = [vv && vv.width, de.clientWidth, innerWidth].filter(x => x > 50), hs = [vv && vv.height, de.clientHeight, innerHeight].filter(x => x > 50);
+  return { w: ws.length ? Math.min(...ws) : 0, h: hs.length ? Math.min(...hs) : 0, l: vv ? vv.offsetLeft : 0, t: vv ? vv.offsetTop : 0 };
+}
+function fit() {
+  const v = viewSize(), vw = v.w, vh = v.h;
   if (vw < 50 || vh < 50) { setTimeout(fit, 120); return; }
   fitW = vw; fitH = vh;
+  const view = $('#view'); view.style.left = v.l + 'px'; view.style.top = v.t + 'px'; view.style.width = vw + 'px'; view.style.height = vh + 'px';
   const s = Math.min(vw / 1600, vh / 900);
   S.scale = s; const ox = (vw - 1600 * s) / 2, oy = (vh - 900 * s) / 2;
   stage.style.transform = `translate(${ox}px,${oy}px) scale(${s})`;
   const g = (oy + 620 * s) / vh * 100;
   if (isFinite(g)) $('#bg').style.setProperty('--g', g.toFixed(2) + '%');
 }
-setInterval(() => { const vw = innerWidth || document.documentElement.clientWidth, vh = innerHeight || document.documentElement.clientHeight; if (vw !== fitW || vh !== fitH) fit(); }, 400);
+setInterval(() => { const v = viewSize(); if (v.w !== fitW || v.h !== fitH) fit(); }, 400);
 function E(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 function put(node, x, y, w, h, parent = stage) { node.classList.add('abs'); node.style.left = x + 'px'; node.style.top = y + 'px'; if (w != null) node.style.width = w + 'px'; if (h != null) node.style.height = h + 'px'; parent.appendChild(node); return node; }
 function svgBox(svg, x, y, w, h, cls = '', parent) { return put(E('div', 'svgbox ' + cls, svg), x, y, w, h, parent); }
@@ -1381,7 +1388,7 @@ function alertRow(row, msg) { const d = E('div', 'muted', msg); d.style.color = 
    START
    ========================================================= */
 addEventListener('resize', fit);
-if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+if (window.visualViewport) { visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); }
 if (window.ResizeObserver) new ResizeObserver(() => fit()).observe(document.documentElement);
 addEventListener('pointerup', () => SFX.init(), true);
 addEventListener('orientationchange', () => setTimeout(fit, 200));
