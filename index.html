@@ -155,7 +155,7 @@ const GAME_META = {
   fahrzeug: { t: 'Welches Fahrzeug?', n: 6, max: 4, veh: 'betonmischer', age: 2, d: 'Wortschatz Baustellenfahrzeuge' },
   praepos:  { t: 'Wo ist Mimi? (in, auf, unter, neben)', n: 5, max: 3, veh: 'kipper', age: 3, d: 'Präpositionen, Sprachverständnis' },
   reihe:    { t: 'Was kommt zuerst? (Reihenfolge)', n: 3, max: 2, veh: 'kran', age: 3, d: 'Abläufe, zeitliche Ordnung' },
-  memory:   { t: 'Memory', n: 2, max: 3, veh: 'walze', age: 3, d: 'Merkfähigkeit' },
+  memory:   { t: 'Memory', n: 2, max: 4, veh: 'walze', age: 2, d: 'Merkfähigkeit, Fahrzeugnamen' },
 };
 const GAME_IDS = Object.keys(GAME_META);
 
@@ -163,12 +163,13 @@ const GAME_IDS = Object.keys(GAME_META);
 const DEF_SET = {
   name: 'Emil', stations: 3, length: 'normal', maxMin: 10, perDay: 2, warmup: true, demo: true,
   sound: true, vol: 0.5, vibrate: true, rate: 0.92, pitch: 1.08, voiceURI: '',
-  games: { graben: true, zaehlen: true, farben: true, gross: true, formen: true, fahrzeug: true, praepos: false, reihe: false, memory: false },
+  games: { graben: true, zaehlen: true, farben: true, gross: true, formen: true, fahrzeug: true, praepos: false, reihe: false, memory: true },
   extra: { d: '', n: 0 }, projIdx: 0
 };
 function loadJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ? v : d; } catch (e) { return d; } }
 let SET = Object.assign({}, DEF_SET, loadJSON('eb.set', {}));
 SET.games = Object.assign({}, DEF_SET.games, SET.games || {});
+if ((SET.v || 1) < 2) { SET.games.memory = true; SET.v = 2; } /* Update: Memory jetzt ab 2 Jahren */
 let P = loadJSON('eb.p', {});
 function initP() {
   P.games = P.games || {}; P.sessions = P.sessions || []; P.album = P.album || []; P.lastStations = P.lastStations || [];
@@ -262,7 +263,7 @@ const PH = {
   praep_in: 'Setz Mimi in den Kipper!', praep_auf: 'Setz Mimi auf das Dach!', praep_unter: 'Setz Mimi unter den Kipper!', praep_neben: 'Setz Mimi neben den Kipper!',
   intro_reihe: 'Was passiert zuerst, und was danach?',
   reihe: 'Tipp die Bilder der Reihe nach an. Was kommt zuerst?', reihe_dann: 'Und was kommt dann?',
-  intro_memory: 'Unter den Karten verstecken sich Fahrzeuge. Finde zwei gleiche!', memory: 'Dreh zwei Karten um.'
+  intro_memory: 'Unter den Karten verstecken sich Fahrzeuge. Finde zwei gleiche!', memory: 'Dreh zwei Karten um. Finde zwei gleiche!', memory_schau: 'Schau dir die Bilder gut an! Gleich drehen sie sich um.'
 };
 for (const o of OBJ) PH['found_' + o[0]] = o[2];
 for (const c in COLORS) PH['farbe_' + c] = 'Wohin kommt der ' + COL_ADJ[c] + ' Stein?';
@@ -1031,34 +1032,51 @@ async function gReihe(ctx, n) {
   }
 }
 
-/* 9) Memory (ab 3) */
+/* 9) Memory – Einstieg mit offenen Karten zum Einprägen */
+const MCFG = [null, { p: 2, prev: 3200, pool: ['bagger', 'kipper', 'kran'] }, { p: 3, prev: 2600, pool: FZ }, { p: 3, prev: 0, pool: FZ }, { p: 4, prev: 0, pool: FZ }];
 async function gMemory(ctx, n) {
   for (let t = 0; t < n; t++) {
     if (t > 0 && ctx.timeUp()) break;
     frame();
-    const L = ctx.level(), pairs = L + 1;
-    const vs = shuffle(FZ).slice(0, pairs), deck = shuffle([...vs, ...vs]);
-    const cols = pairs === 3 ? 3 : pairs * 2 === 4 ? 4 : 4, rows = Math.ceil(deck.length / cols);
+    const L = ctx.level(), c = MCFG[L], pairs = c.p;
+    const vs = shuffle(c.pool).slice(0, pairs), deck = shuffle([...vs, ...vs]);
+    const cols = pairs === 3 ? 3 : 4, rows = Math.ceil(deck.length / cols);
     const CW = 230, CH = 230, gap = 34, totalW = cols * CW + (cols - 1) * gap, x0 = (1600 - totalW) / 2, y0 = rows === 1 ? 330 : 225;
     const cards = deck.map((v, i) => {
       const cd = put(E('div', 'mcard', `<div class="back">${coneSvg()}</div><div class="face">${vehSvg(v)}</div>`), x0 + (i % cols) * (CW + gap), y0 + Math.floor(i / cols) * (CH + gap), CW, CH);
       cd._v = v; cd.animate([{ scale: .6, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: 300, delay: i * 60, fill: 'backwards' }); return cd;
     });
-    setTask('memory', pic(`<div class="mcard open abs" style="inset:0"><div class="face" style="border-width:4px;padding:6px">${vehSvg('kipper')}</div></div>`, 110, 110) + '<div class="arr">=</div>' + pic(`<div class="mcard open abs" style="inset:0"><div class="face" style="border-width:4px;padding:6px">${vehSvg('kipper')}</div></div>`, 110, 110));
+    const mini = v => pic(`<div class="mcard open abs" style="inset:0"><div class="face" style="border-width:4px;padding:6px">${vehSvg(v)}</div></div>`, 110, 110);
     const flip = (cd, open) => new Promise(r => { const a = cd.animate([{ scale: '1 1' }, { scale: '0 1' }], { duration: FAST ? 10 : 130 }); a.onfinish = () => { cd.classList.toggle('open', open); cd.animate([{ scale: '0 1' }, { scale: '1 1' }], { duration: FAST ? 10 : 130 }); r(); }; SFX.flip(); });
-    let first = null, busy = false, found = 0, mism = 0;
+    // Einprägen: alle Karten kurz offen (Stufe 1 und 2)
+    if (c.prev) {
+      setTask('memory_schau', '<div class="emo big">👀</div>' + ARR + mini(vs[0]) + mini(vs[0]));
+      await wait(400); cards.forEach(cd => cd.classList.add('open'));
+      await say('memory_schau'); await wait(c.prev);
+      for (const cd of cards) { flip(cd, false); await wait(70); }
+      await wait(350);
+    }
+    setTask('memory', mini('kipper') + '<div class="arr">=</div>' + mini('kipper'));
+    let first = null, busy = false, found = 0, mism = 0, hinted = null;
     const p = G(new Promise(res => {
       for (const cd of cards) onTap(cd, async () => {
         if (busy || cd.classList.contains('open')) return; busy = true;
         try {
           await flip(cd, true);
-          if (!first) { first = cd; busy = false; return; }
+          if (!first) {
+            first = cd;
+            // Hilfe nach mehreren Fehlversuchen: der Partner leuchtet
+            if (mism >= 3) { hinted = cards.find(x => x !== cd && x._v === cd._v); glow(hinted); }
+            busy = false; return;
+          }
+          glow(hinted, false); hinted = null;
           if (first._v === cd._v) { first.classList.add('matched'); cd.classList.add('matched'); SFX.ok(); vib(); anim(cd, 'bounce', 1300); anim(first, 'bounce', 1300); await say('fz_das_' + cd._v); found++; first = null; if (found === pairs) { res(); return; } }
-          else { mism++; await wait(1100); await flip(cd, false); await flip(first, false); first = null; }
+          else { mism++; SFX.soft(); await wait(1200); await flip(cd, false); await flip(first, false); first = null; }
         } catch (e) { if (e !== ABORT) console.error(e); }
         busy = false;
       });
     }));
+    if (t === 0 && isNovice('memory')) wait(2500).then(() => { if (!first && !found) demoTap(cards[0]); }).catch(() => {});
     await p;
     await praise(); ctx.report(mism > pairs ? 1 : 0);
     await wait(600);

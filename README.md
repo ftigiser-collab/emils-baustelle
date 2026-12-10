@@ -19,7 +19,7 @@ Lernspiel für Kleinkinder (ca. 2–4 Jahre) mit Bagger Bruno. Läuft als instal
 | Welches Fahrzeug? | Bagger, Kipper, Walze, Betonmischer, Kran, Radlader | 4 |
 | Wo ist Mimi? *(ab 3)* | in, auf, unter, neben | 3 |
 | Was kommt zuerst? *(ab 3)* | Reihenfolge, Abläufe | 2 |
-| Memory *(ab 3)* | Merkfähigkeit | 3 |
+| Memory | Merkfähigkeit, Fahrzeugnamen. Auf Stufe 1–2 liegen die Karten erst offen zum Einprägen | 4 |
 
 ## Didaktik
 - **Jede Aufgabe doppelt:** gesprochen und als Auftragskarte (Bild). Tippen auf die Karte oder 🔊 wiederholt den Satz.
