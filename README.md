@@ -8,7 +8,7 @@ Auf dem Startbildschirm wischst du zwischen den vier Figuren hin und her. Pfeile
 | Figur | Belohnung | Schlafplatz |
 |---|---|---|
 | Bruno, der Bagger | ein Bauwerk (Haus, Turm, Brücke, Garage, Burg, Spielplatz) | Garage |
-| Fiete, das Feuerwehrauto | Feuerwehr-Abzeichen | Feuerwache |
+| Flo, das Feuerwehrauto | Feuerwehr-Abzeichen | Feuerwache |
 | Paula, das Polizeiauto | Polizei-Abzeichen | Polizeiwache |
 | Hanna, der Rettungshubschrauber | Retter-Abzeichen | Hangar |
 
@@ -35,15 +35,26 @@ Auf dem Startbildschirm wischst du zwischen den vier Figuren hin und her. Pfeile
 | Bagger | Memory | Merkfähigkeit. Stufe 1–2 zuerst mit offenen Karten | 4 |
 | Bagger | Wo ist Mimi? *(ab 3, aus)* | in, auf, unter, neben | 3 |
 | Bagger | Was kommt zuerst? *(ab 3, aus)* | Reihenfolge, Abläufe | 2 |
+| Bagger | Bruno ausmalen | Farben benennen, Feinmotorik; ab Stufe 2 die genannte Farbe wählen | 3 |
+| Bagger | Steine runterstupsen | Ursache–Wirkung, Fallen beobachten, Mitzählen | 3 |
 | Feuerwehr | Feuer löschen | Ursache–Wirkung, Mitzählen der gelöschten Feuer | 3 |
 | Feuerwehr | Katze retten | Längen vergleichen: lang genug, später genau passend | 3 |
 | Feuerwehr | Ausrüstung | Wortschatz: Helm, Leiter, Feuerlöscher, Eimer … | 3 |
+| Feuerwehr | Flo ausmalen | Farben benennen, Feinmotorik | 3 |
+| Feuerwehr | Wasserballons werfen | Werfen und Zielen, Flugbahn vorhersehen (mit Ziel-Hilfe) | 3 |
+| Feuerwehr | Schlauch legen | Vorschreib-Übung: einer Linie mit dem Finger folgen | 3 |
 | Polizei | Ampel | Warten können (Impulskontrolle): erst bei Grün losfahren | 3 |
 | Polizei | Suchbild | Genau hinsehen, Wortschatz (4 → 9 Dinge) | 3 |
 | Polizei | Schatten zuordnen | Umrisse erkennen | 3 |
+| Polizei | Paula ausmalen | Farben benennen, Feinmotorik | 3 |
+| Polizei | Zur Wache fahren | Vorschreib-Übung: einer Straße folgen | 3 |
+| Polizei | Mach mir nach! | Abfolgen merken (Blaulicht, Hupe, Sirene) | 3 |
 | Hubschrauber | Landeplatz finden | Mengen 1–5 auf einen Blick erkennen (Würfelpunkte) | 3 |
 | Hubschrauber | Teddy verarzten | Körperteile: Kopf, Bauch, Arm, Bein → Ohr, Fuß → Nase, Hand | 3 |
 | Hubschrauber | Arztkoffer packen | Wortschatz: Pflaster, Stethoskop, Thermometer … | 3 |
+| Hubschrauber | Hanna ausmalen | Farben benennen, Feinmotorik | 3 |
+| Hubschrauber | Pakete abwerfen | Timing, Fallen beobachten | 3 |
+| Hubschrauber | Zum Krankenhaus fliegen | Vorschreib-Übung: einer Flugbahn folgen | 3 |
 
 ## Didaktik
 - **Jede Aufgabe doppelt:** gesprochen und als Auftragskarte (Bild). Tippen auf die Karte oder 🔊 wiederholt den Satz.
@@ -53,6 +64,8 @@ Auf dem Startbildschirm wischst du zwischen den vier Figuren hin und her. Pfeile
 - **Steigerung:** Kommt ein Spiel zum 3. und zum 5. Mal dran, wird es eine Stufe schwerer. Ist es schon auf der höchsten Stufe, gibt es eine Aufgabe mehr.
 - **Bedienung:** Ziehen ODER erst das Teil antippen, dann das Ziel. Großzügige Greifzone, daneben tippen greift das nächstgelegene Teil.
 - **Nur dezente Geräusche** und dezente Blinklichter, keine Musik.
+- **Kleine Animationen:** drehende Räder, laufende Ketten, Staub beim Fahren, Wind unter dem Hubschrauber, Wasserstrahl, Rauch, müde Augen beim Schlafengehen.
+- **Ausgemalte Bilder** landen in der Sammlung (die letzten 24).
 
 ## Elternbereich
 Zahnrad auf dem Startbildschirm **2,5 Sekunden halten**. Dort einstellbar:

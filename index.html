@@ -111,6 +111,34 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overflow:clip;position
 .slideL{animation:slideL .35s ease-out}.slideR{animation:slideR .35s ease-out}
 @keyframes slideL{from{translate:320px 0;opacity:0}to{translate:0 0;opacity:1}}
 @keyframes slideR{from{translate:-320px 0;opacity:0}to{translate:0 0;opacity:1}}
+.wh{transform-box:fill-box;transform-origin:center}
+.driving .wh{animation:spin .45s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+.driving .tread{animation:tread .35s linear infinite}
+@keyframes tread{to{stroke-dashoffset:-20}}
+.veh.idle > svg{animation:breathe2 2.8s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes breathe2{50%{scale:1.012 .988}}
+.veh.driving > svg,.driving > svg{animation:bob .2s ease-in-out infinite alternate}
+@keyframes bob{to{translate:0 -3px}}
+.digging .arm{animation:arm .45s ease-in-out infinite!important}
+.lids{opacity:0;transition:opacity .9s}
+.sleepy .lids{opacity:1}
+.sleepy .eyes{animation:none}
+.sleepy .lids path{transform-box:fill-box;transform-origin:50% 0;animation:droop 2.6s ease-in-out infinite}
+@keyframes droop{0%,55%,100%{scale:1 1}75%{scale:1 1.85}}
+.wind{border-radius:50%;border:4px solid rgba(255,255,255,.85)}
+.smoke{border-radius:50%;background:rgba(110,110,110,.45)}
+.wave{border-radius:50%;border:6px solid rgba(229,57,53,.55)}
+.drop{position:absolute;border-radius:50%;z-index:10;pointer-events:none}
+.pdot{position:absolute;width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.9);border:3px solid #0288d1}
+.blob{z-index:10;border-radius:50%;border:6px solid #3b2f2a;box-shadow:0 6px 0 rgba(0,0,0,.2);transition:scale .15s}
+.blob.on{scale:1.22;outline:7px solid #fff;outline-offset:2px}
+.malbild .reg{transition:fill .2s}
+.nbtn{z-index:10;border-radius:40px;border:7px solid #3b2f2a;box-shadow:0 10px 0 rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;padding:22px}
+.nbtn svg{width:100%;height:100%}
+.nbtn.lit{filter:brightness(1.35) drop-shadow(0 0 26px #fff)}
+.flash .bl{animation:flashb .22s steps(2) infinite!important;filter:drop-shadow(0 0 10px #2196f3)}
+@keyframes flashb{0%{opacity:.15}50%{opacity:1}}
 /* Elternbereich */
 #parent{display:none;position:fixed;inset:0;z-index:1000;background:#f4f1ee;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text;font-size:16px;color:#2b2522}
 #parent.open{display:block}
@@ -196,6 +224,17 @@ const GAME_META = {
   landen:      { ch: 'heli', t: 'Landeplatz finden (Punkte)', n: 5, max: 3, veh: 'heli', age: 2, d: 'Mengen 1–5 auf einen Blick erkennen' },
   teddy:       { ch: 'heli', t: 'Teddy verarzten', n: 5, max: 3, veh: 'heli', age: 2, d: 'Körperteile benennen' },
   koffer:      { ch: 'heli', t: 'Arztkoffer packen', n: 5, max: 3, veh: 'heli', age: 2, d: 'Wortschatz Arztsachen' },
+  malen_bagger:    { ch: 'bagger', t: 'Bruno ausmalen', n: 1, max: 3, veh: 'bagger', age: 2, d: 'Farben benennen, Feinmotorik; später die genannte Farbe wählen' },
+  stupsen:         { ch: 'bagger', t: 'Steine runterstupsen', n: 3, max: 3, veh: 'kipper', age: 2, d: 'Ursache–Wirkung, Fallen beobachten, Mitzählen' },
+  malen_feuerwehr: { ch: 'feuerwehr', t: 'Flo ausmalen', n: 1, max: 3, veh: 'feuerwehr', age: 2, d: 'Farben benennen, Feinmotorik' },
+  wasserbomben:    { ch: 'feuerwehr', t: 'Wasserballons werfen', n: 2, max: 3, veh: 'feuerwehr', age: 2, d: 'Werfen und Zielen, Flugbahn vorhersehen' },
+  schlauch:        { ch: 'feuerwehr', t: 'Schlauch legen (nachfahren)', n: 3, max: 3, veh: 'feuerwehr', age: 2, d: 'Vorschreib-Übung: einer Linie mit dem Finger folgen' },
+  malen_polizei:   { ch: 'polizei', t: 'Paula ausmalen', n: 1, max: 3, veh: 'polizei', age: 2, d: 'Farben benennen, Feinmotorik' },
+  fahren:          { ch: 'polizei', t: 'Zur Wache fahren (nachfahren)', n: 3, max: 3, veh: 'polizei', age: 2, d: 'Vorschreib-Übung: einer Straße mit dem Finger folgen' },
+  nachmachen:      { ch: 'polizei', t: 'Mach mir nach! (Blaulicht, Hupe, Sirene)', n: 4, max: 3, veh: 'polizei', age: 2, d: 'Abfolgen merken und nachmachen' },
+  malen_heli:      { ch: 'heli', t: 'Hanna ausmalen', n: 1, max: 3, veh: 'heli', age: 2, d: 'Farben benennen, Feinmotorik' },
+  pakete:          { ch: 'heli', t: 'Pakete abwerfen', n: 4, max: 3, veh: 'heli', age: 2, d: 'Timing, Fallen beobachten, Ursache–Wirkung' },
+  flug:            { ch: 'heli', t: 'Zum Krankenhaus fliegen (nachfahren)', n: 3, max: 3, veh: 'heli', age: 2, d: 'Vorschreib-Übung: einer Flugbahn mit dem Finger folgen' },
 };
 const GAME_IDS = Object.keys(GAME_META);
 
@@ -204,7 +243,8 @@ const DEF_SET = {
   name: 'Emil', stations: 3, length: 'normal', maxMin: 10, perDay: 2, warmup: true, demo: true,
   sound: true, vol: 0.5, vibrate: true, rate: 0.92, pitch: 1.08, voiceURI: '',
   games: { graben: true, zaehlen: true, farben: true, gross: true, formen: true, fahrzeug: true, praepos: false, reihe: false, memory: true,
-    loeschen: true, leiter: true, ausruestung: true, ampel: true, suchbild: true, schatten: true, landen: true, teddy: true, koffer: true },
+    loeschen: true, leiter: true, ausruestung: true, ampel: true, suchbild: true, schatten: true, landen: true, teddy: true, koffer: true,
+    malen_bagger: true, stupsen: true, malen_feuerwehr: true, wasserbomben: true, schlauch: true, malen_polizei: true, fahren: true, nachmachen: true, malen_heli: true, pakete: true, flug: true },
   projIdx: 0, limitOn: true, todayN: { d: '', n: 0 }, wakeAll: 0, lastChar: 'bagger'
 };
 function loadJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ? v : d; } catch (e) { return d; } }
@@ -249,6 +289,7 @@ const SFX = {
   thud() { this.tone(120, .22, 'sine', .2, 0, 55); this.noise(.15, .05, 350); },
   horn() { this.tone(370, .13, 'triangle', .1); this.tone(370, .15, 'triangle', .1, .19); },
   flip() { this.noise(.05, .045, 2200); },
+  yawn() { this.tone(520, .9, 'triangle', .05, 0, 250); },
   meow() { this.tone(720, .32, 'sine', .07, 0, 480); },
   siren() { for (let i = 0; i < 2; i++) { this.tone(740, .3, 'triangle', .04, i * .7); this.tone(587, .3, 'triangle', .04, i * .7 + .35); } },
   engine(d = 1.2) {
@@ -364,10 +405,11 @@ function repeat() { if (S.prompt) { speak(S.prompt); if (S.bubble) S.bubble.anim
 /* ---------- Grafik: Fahrzeuge & Co. (eigene SVGs) ---------- */
 const O = '#3b2f2a';
 const sw = (w = 5) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round"`;
-function eyesG(cx, cy, r = 9, gap = 1.35) {
-  return `<g class="eyes"><circle cx="${cx - r * gap}" cy="${cy}" r="${r}" fill="#fff" ${sw(3)}/><circle cx="${cx + r * gap}" cy="${cy}" r="${r}" fill="#fff" ${sw(3)}/><circle cx="${cx - r * gap + r * .3}" cy="${cy + r * .15}" r="${r * .5}" fill="${O}"/><circle cx="${cx + r * gap + r * .3}" cy="${cy + r * .15}" r="${r * .5}" fill="${O}"/></g>`;
+function eyesG(cx, cy, r = 9, gap = 1.35, lid = '#cfd8dc') {
+  const lp = x => `<path d="M${x - r - 2} ${cy + 1} A ${r + 2} ${r + 2} 0 0 1 ${x + r + 2} ${cy + 1} Z" fill="${lid}" stroke="${O}" stroke-width="3"/>`;
+  return `<g class="lids">${lp(cx - r * gap)}${lp(cx + r * gap)}</g><g class="eyes"><circle cx="${cx - r * gap}" cy="${cy}" r="${r}" fill="#fff" ${sw(3)}/><circle cx="${cx + r * gap}" cy="${cy}" r="${r}" fill="#fff" ${sw(3)}/><circle cx="${cx - r * gap + r * .3}" cy="${cy + r * .15}" r="${r * .5}" fill="${O}"/><circle cx="${cx + r * gap + r * .3}" cy="${cy + r * .15}" r="${r * .5}" fill="${O}"/></g>`.replace(/^(<g class="lids">.*?<\/g>)(<g class="eyes">.*<\/g>)$/s, '$2$1');
 }
-function wheel(cx, cy, r) { return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#333" ${sw(4)}/><circle cx="${cx}" cy="${cy}" r="${r * .42}" fill="#c9c9c9" ${sw(3)}/>`; }
+function wheel(cx, cy, r) { return `<g class="wh"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#333" ${sw(4)}/><circle cx="${cx}" cy="${cy}" r="${r * .42}" fill="#c9c9c9" ${sw(3)}/><path d="M${cx - r * .42} ${cy} H${cx + r * .42} M${cx} ${cy - r * .42} V${cy + r * .42}" stroke="${O}" stroke-width="3"/></g>`; }
 const STONE_D = 'M18 70 Q6 44 30 27 Q50 12 72 23 Q95 37 89 62 Q83 87 52 89 Q27 91 18 70Z';
 function stoneG(cx, cy, s, fill) { return `<g transform="translate(${cx - s / 2},${cy - s / 2}) scale(${s / 100})"><path d="${STONE_D}" fill="${fill}" ${sw(6)}/><ellipse cx="40" cy="40" rx="13" ry="8" fill="#fff" opacity=".35" transform="rotate(-25 40 40)"/></g>`; }
 function stoneSvg(fill) { return `<svg viewBox="0 0 100 100">${stoneG(50, 50, 100, fill)}</svg>`; }
@@ -377,12 +419,13 @@ const SLOTS = [[60, 78], [115, 80], [170, 78], [88, 42], [143, 42], [115, 8]];
 const VB = { bagger: [320, 240, .958], kipper: [340, 220, .886], walze: [320, 220, .955], betonmischer: [340, 220, .886], kran: [260, 320, .969], radlader: [340, 220, .964], feuerwehr: [360, 220, .886], polizei: [320, 190, .958], heli: [360, 220, .764] };
 function bagger(c = '#FFC107') {
   return `<rect x="18" y="182" width="206" height="48" rx="24" fill="#4a4a4a" ${sw()}/>
-${[45, 95, 145, 195].map(x => `<circle cx="${x}" cy="206" r="14" fill="#9a9a9a" ${sw(3)}/>`).join('')}
+<rect class="tread" x="25" y="189" width="192" height="34" rx="17" fill="none" stroke="#777" stroke-width="5" stroke-dasharray="10 10"/>
+${[45, 95, 145, 195].map(x => `<g class="wh"><circle cx="${x}" cy="206" r="14" fill="#9a9a9a" ${sw(3)}/><path d="M${x - 8} 206 H${x + 8}" stroke="${O}" stroke-width="3"/></g>`).join('')}
 <rect x="30" y="122" width="180" height="62" rx="12" fill="${c}" ${sw()}/>
 <rect x="34" y="160" width="172" height="9" fill="${O}" opacity=".2"/>
 <rect x="40" y="48" width="92" height="80" rx="14" fill="${c}" ${sw()}/>
 <rect x="52" y="60" width="68" height="46" rx="9" fill="#cdeeff" ${sw(4)}/>
-${eyesG(86, 83, 9)}
+${eyesG(86, 83, 9, 1.35, c)}
 <path d="M72 115 Q86 123 100 115" fill="none" stroke="${O}" stroke-width="4" stroke-linecap="round"/>
 ${beacon(86, 40)}
 <g class="arm">
@@ -400,7 +443,7 @@ function kipper(mc = '#ff9800', cab = '#1e88e5', load = 0) {
 <rect x="10" y="128" width="322" height="22" rx="6" fill="#4a4a4a" ${sw()}/>
 <path d="M226 136 L226 62 Q226 50 238 50 L292 50 Q330 50 330 90 L330 136 Z" fill="${cab}" ${sw()}/>
 <path d="M240 62 L288 62 Q314 62 316 90 L316 98 L240 98 Z" fill="#cdeeff" ${sw(4)}/>
-${eyesG(274, 80, 8)}
+${eyesG(274, 80, 8, 1.35, cab)}
 <path d="M262 114 Q274 121 286 114" fill="none" stroke="${O}" stroke-width="4" stroke-linecap="round"/>
 ${beacon(262, 42)}
 ${wheel(70, 165, 30)}${wheel(132, 165, 30)}${wheel(282, 165, 30)}`;
@@ -410,7 +453,7 @@ function walze(c = '#43a047') {
 <rect x="70" y="24" width="120" height="16" rx="6" fill="${c}" ${sw(4)}/>
 <rect x="40" y="100" width="190" height="52" rx="10" fill="${c}" ${sw()}/>
 <rect x="98" y="50" width="66" height="42" rx="8" fill="#cdeeff" ${sw(4)}/>
-${eyesG(131, 71, 8)}
+${eyesG(131, 71, 8, 1.35, c)}
 <path d="M226 114 L262 114 L262 150" fill="none" stroke="${O}" stroke-width="11" stroke-linejoin="round"/>
 <circle cx="262" cy="165" r="46" fill="#a0a0a0" ${sw()}/><circle cx="262" cy="165" r="30" fill="none" stroke="#7a7a7a" stroke-width="4"/><circle cx="262" cy="165" r="12" fill="#666" ${sw(4)}/>
 ${beacon(130, 16)}
@@ -422,7 +465,7 @@ function mischer() {
 <path d="M62 52 Q80 84 68 120 M114 36 Q134 80 120 128 M168 36 Q188 72 180 112" stroke="#e53935" stroke-width="12" fill="none" stroke-linecap="round"/>
 <path d="M226 136 L226 62 Q226 50 238 50 L292 50 Q330 50 330 90 L330 136 Z" fill="#e53935" ${sw()}/>
 <path d="M240 62 L288 62 Q314 62 316 90 L316 98 L240 98 Z" fill="#cdeeff" ${sw(4)}/>
-${eyesG(274, 80, 8)}
+${eyesG(274, 80, 8, 1.35, '#e53935')}
 <path d="M262 114 Q274 121 286 114" fill="none" stroke="${O}" stroke-width="4" stroke-linecap="round"/>
 ${beacon(262, 42)}
 ${wheel(70, 165, 30)}${wheel(132, 165, 30)}${wheel(282, 165, 30)}`;
@@ -437,7 +480,7 @@ function kran(c = '#FFC107') {
 <rect x="18" y="70" width="40" height="30" fill="#777" ${sw(4)}/>
 <rect x="66" y="72" width="68" height="48" rx="8" fill="${c}" ${sw()}/>
 <rect x="74" y="80" width="52" height="30" rx="6" fill="#cdeeff" ${sw(3)}/>
-${eyesG(100, 95, 6)}
+${eyesG(100, 95, 6, 1.35, c)}
 <line x1="220" y1="70" x2="220" y2="182" stroke="${O}" stroke-width="4"/>
 <rect x="208" y="180" width="24" height="14" rx="3" fill="#555" ${sw(3)}/>
 <path d="M220 194 q0 22 -14 22 q-12 0 -12 -12" fill="none" stroke="#555" stroke-width="7" stroke-linecap="round"/>
@@ -447,7 +490,7 @@ function radlader(c = '#FFB300') {
   return `<rect x="50" y="104" width="210" height="52" rx="12" fill="${c}" ${sw()}/>
 <rect x="132" y="30" width="96" height="80" rx="12" fill="${c}" ${sw()}/>
 <rect x="144" y="42" width="72" height="46" rx="8" fill="#cdeeff" ${sw(4)}/>
-${eyesG(180, 65, 8)}
+${eyesG(180, 65, 8, 1.35, c)}
 <polyline points="250,124 298,150" fill="none" stroke="${O}" stroke-width="24" stroke-linecap="round"/>
 <polyline points="250,124 298,150" fill="none" stroke="${c}" stroke-width="14" stroke-linecap="round"/>
 <path d="M286 110 L334 110 L334 190 L282 190 Q302 150 286 110 Z" fill="#8c8c8c" ${sw()}/>
@@ -474,7 +517,7 @@ function feuerwehr() {
 <rect x="20" y="34" width="250" height="16" rx="4" fill="#cfd8dc" ${sw(4)}/>${[46, 76, 106, 136, 166, 196, 226].map(x => `<line x1="${x}" y1="36" x2="${x}" y2="48" stroke="${O}" stroke-width="3"/>`).join('')}
 <path d="M256 136 L256 62 Q256 50 268 50 L312 50 Q350 50 350 90 L350 136 Z" fill="#e53935" ${sw()}/>
 <path d="M268 62 L308 62 Q334 62 336 90 L336 98 L268 98 Z" fill="#cdeeff" ${sw(4)}/>
-${eyesG(300, 80, 8)}
+${eyesG(300, 80, 8, 1.35, '#e53935')}
 <path d="M288 114 Q300 121 312 114" fill="none" stroke="${O}" stroke-width="4" stroke-linecap="round"/>
 ${beacon(300, 42, '#2196f3', '#2196f3')}
 ${wheel(70, 165, 30)}${wheel(140, 165, 30)}${wheel(300, 165, 30)}`;
@@ -485,7 +528,7 @@ function polizei() {
 <path d="${body}" fill="#eceff1"/>
 <path d="M118 56 L134 50 L170 50 L170 86 L96 86 Z" fill="#cdeeff" ${sw(4)}/>
 <path d="M180 50 L212 50 Q222 50 230 58 L256 86 L180 86 Z" fill="#cdeeff" ${sw(4)}/>
-${eyesG(214, 70, 7)}
+${eyesG(214, 70, 7, 1.35, '#eceff1')}
 <rect x="16" y="102" width="292" height="22" fill="#1565c0"/>
 <text x="160" y="119" font-size="17" font-weight="900" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" letter-spacing="2">POLIZEI</text>
 <path d="${body}" fill="none" ${sw()}/>
@@ -501,7 +544,7 @@ function heli() {
 <path d="M320 112 Q316 146 280 146 L152 146 Q134 146 134 130 L134 116 L319 116 Z" fill="#e53935"/>
 <path d="${cab}" fill="none" ${sw()}/>
 <path d="M294 72 Q290 46 246 44 L242 44 L242 98 L302 98 Z" fill="#cdeeff" ${sw(4)}/>
-${eyesG(270, 74, 8)}
+${eyesG(270, 74, 8, 1.35, '#ffffff')}
 <path d="M258 106 Q270 112 282 106" fill="none" stroke="${O}" stroke-width="4" stroke-linecap="round"/>
 <rect x="188" y="56" width="40" height="34" rx="6" fill="#cdeeff" ${sw(3)}/>
 <rect x="150" y="62" width="34" height="34" rx="6" fill="#e53935" ${sw(3)}/><path d="M167 68 V90 M156 79 H178" stroke="#fff" stroke-width="7"/>
@@ -513,7 +556,7 @@ ${beacon(196, 28, '#2196f3')}
 /* ---------- Figuren ---------- */
 const CHARS = {
   bagger:    { name: 'Bruno', veh: 'bagger', title: () => genitive(SET.name) + ' Baustelle', sign: 'BRUNO', wall: '#b0bec5', door: '#90a4ae', siren: false },
-  feuerwehr: { name: 'Fiete', veh: 'feuerwehr', title: () => 'Feuerwehr Fiete', sign: 'FEUERWACHE', wall: '#ef9a9a', door: '#e53935', siren: true, badge: ['#e53935', '#ffd54f', '🚒'] },
+  feuerwehr: { name: 'Flo', veh: 'feuerwehr', title: () => 'Feuerwehr Flo', sign: 'FEUERWACHE', wall: '#ef9a9a', door: '#e53935', siren: true, badge: ['#e53935', '#ffd54f', '🚒'] },
   polizei:   { name: 'Paula', veh: 'polizei', title: () => 'Polizei Paula', sign: 'POLIZEI', wall: '#90caf9', door: '#1565c0', siren: true, badge: ['#1565c0', '#cfd8dc', '🚓'] },
   heli:      { name: 'Hanna', veh: 'heli', title: () => 'Hubschrauber Hanna', sign: 'HANGAR', wall: '#ffcc80', door: '#ef6c00', siren: false, badge: ['#ef6c00', '#fff3e0', '🚁'] }
 };
@@ -852,6 +895,7 @@ async function gGraben(ctx, n) {
     const count = () => { const d = g.getImageData(0, 0, cw, ch).data; let c = 0; for (let i = 3; i < d.length; i += 28) if (d[i] > 40) c++; return c; };
     const total = count();
     setTask('graben', pic(dirtPicSvg() + '<div class="emo" style="position:absolute;right:-18px;bottom:-22px;font-size:66px">👆</div>', 150, 116) + ARR + '<div class="emo big">🎁</div>');
+    const digB = vehOn(svgBox(vehSvg('bagger'), 10, Math.round(620 - 180 * .958), 240, 180, 'veh idle'), 'bagger'); digB.style.zIndex = 6;
     let done = false, last = Date.now(), moves = 0;
     const p = G(new Promise(res => {
       let down = false, lx = 0, ly = 0;
@@ -860,6 +904,8 @@ async function gGraben(ctx, n) {
         g.globalCompositeOperation = 'destination-out'; g.lineCap = 'round'; g.lineWidth = brush * 2;
         g.beginPath(); g.moveTo(lx, ly); g.lineTo(x, y); g.stroke(); g.beginPath(); g.arc(x, y, brush, 0, 7); g.fill();
         lx = x; ly = y; last = Date.now(); SFX.dig();
+        digB.classList.add('digging'); clearTimeout(digB._t); digB._t = setTimeout(() => digB.classList.remove('digging'), 450);
+        if (moves % 7 === 0) puff(cx + x, cy + y, .8, 'dust', rnd(-50, 50));
         if (++moves % 5 === 0 && 1 - count() / total >= thr) { done = true; res(); }
       };
       cv.addEventListener('pointerdown', e => { if (done) return; e.preventDefault(); down = true; try { cv.setPointerCapture(e.pointerId); } catch (x) {} [lx, ly] = pos(e); dig(lx, ly); });
@@ -898,10 +944,10 @@ async function gZaehlen(ctx, n) {
     const L = ctx.level(), c = ZCFG[L];
     let target; do { target = rnd(c.a, c.b); } while (target === lastT && c.a !== c.b); lastT = target;
     const W = 560, k = W / 340, KX = 920, KY = Math.round(620 - 195 * k);
-    const kip = kipperNode(1700, KY, W, '#ff9800', '#1e88e5');
+    const kip = vehOn(kipperNode(1700, KY, W, '#ff9800', '#1e88e5'), 'kipper');
     const dots = [];
     if (c.dots) for (let i = 0; i < target; i++) { const d = E('div', 'dot'); d.style.left = ((25 + 180 / target * (i + .5)) * k - 32) + 'px'; d.style.top = (90 * k - 32) + 'px'; kip.appendChild(d); dots.push(d); }
-    SFX.engine(1.2); await G(moveTo(kip, KX, KY, 1200, 'ease-out'));
+    SFX.engine(1.2); await G(drive(kip, KX, KY, 1200, 'ease-out'));
     const zone = put(E('div', 'zone'), KX + 14 * k, KY - 30, 202 * k, 30 + 132 * k);
     const stones = [];
     for (let i = 0; i < c.pile; i++) { const [x, y] = PILE[i]; const s = svgBox(stoneSvg(GREYS[i % 4]), x, y, 130, 130); stones.push(s); s.animate([{ scale: 0 }, { scale: 1 }], { duration: 300, delay: i * 80, fill: 'backwards' }); }
@@ -958,7 +1004,7 @@ async function gZaehlen(ctx, n) {
     await praise(target >= 2 ? 'lob_zaehlen' : null);
     ctx.report(errors);
     SFX.engine(1.3); zone.remove(); if (check) check.remove();
-    await G(moveTo(kip, 1750, KY, 1300, 'ease-in'));
+    await G(drive(kip, 1750, KY, 1300, 'ease-in'));
   }
 }
 
@@ -982,7 +1028,7 @@ async function gFarben(ctx, n) {
     const L = ctx.level(), cols = ['rot', 'blau', 'gelb', 'gruen'].slice(0, L + 1);
     if (built !== L) {
       frame(); sandHeap(); kips = layoutKippers(cols); built = L;
-      kips.forEach((kn, i) => kn.animate([{ translate: '900px 0' }, { translate: '0 0' }], { duration: FAST ? 20 : 900 + i * 150, easing: 'ease-out' }));
+      kips.forEach((kn, i) => { const du = FAST ? 20 : 900 + i * 150; kn.classList.add('driving'); kn.animate([{ translate: '900px 0' }, { translate: '0 0' }], { duration: du, easing: 'ease-out' }); setTimeout(() => kn.classList.remove('driving'), du); });
       SFX.engine(1.2); await wait(1000);
     }
     Drag.reset();
@@ -1022,7 +1068,7 @@ async function gGross(ctx, n) {
     if (built !== L) {
       frame(); sandHeap(); built = L;
       kips = c.k.map(([sz, x, w]) => { const kn = kipperNode(x, Math.round(620 - 195 * w / 340), w, '#ff9800', '#1e88e5'); kn._sz = sz; return kn; });
-      kips.forEach((kn, i) => kn.animate([{ translate: '900px 0' }, { translate: '0 0' }], { duration: FAST ? 20 : 900 + i * 150, easing: 'ease-out' }));
+      kips.forEach((kn, i) => { const du = FAST ? 20 : 900 + i * 150; kn.classList.add('driving'); kn.animate([{ translate: '900px 0' }, { translate: '0 0' }], { duration: du, easing: 'ease-out' }); setTimeout(() => kn.classList.remove('driving'), du); });
       SFX.engine(1.2); await wait(1000);
     }
     Drag.reset();
@@ -1286,7 +1332,7 @@ async function gMemory(ctx, n) {
    FEUERWEHR, POLIZEI, HUBSCHRAUBER – neue Missionen
    ========================================================= */
 const isFirst = (t, id) => t === 0 && isNovice(id);
-function vehNode(id, x, groundY, w, cls = 'veh idle') { const [vw, vh, gr] = VB[id], h = w * vh / vw; return svgBox(vehSvg(id), x, groundY - h * gr, w, h, cls); }
+function vehNode(id, x, groundY, w, cls = 'veh idle') { const [vw, vh, gr] = VB[id], h = w * vh / vw; return vehOn(svgBox(vehSvg(id), x, groundY - h * gr, w, h, cls), id); }
 /* Wortschatz-Karten antippen (Feuerwehr-Ausrüstung) */
 async function vocabTapGame(ctx, n, items, pre, id) {
   let last = '';
@@ -1338,11 +1384,12 @@ async function gLoeschen(ctx, n) {
     const tr = lrect(truck), nozzle = [tr.x + tr.w * .62, tr.y + tr.h * .2];
     const fires = shuffle(FIRE_SPOTS).slice(0, c.n).map(([x, y]) => { const f = emoBox('🔥', x - 80, y - 95, 160, 'fire'); f._hp = c.hp; f.style.zIndex = 8; return f; });
     setTask('loeschen', '<div class="emo big">🔥</div>' + ARR + '<div class="emo big">💧</div>');
+    const sm = smokeLoop(fires);
     let out = 0, last = Date.now(), done = false;
     const p = G(new Promise(res => {
       for (const f of fires) onTap(f, () => {
         if (f._hp <= 0 || done) return; last = Date.now();
-        spray(nozzle, lrect(f)); SFX.noise(.25, .05, 1800); f._hp--;
+        jet(nozzle, lrect(f)); SFX.noise(.35, .05, 1800); f._hp--;
         f.style.transform = `scale(${.35 + .65 * f._hp / c.hp})`;
         if (f._hp === 0) {
           out++; f.classList.remove('fire'); f.animate([{ opacity: 1 }, { opacity: 0, translate: '0 -50px' }], { duration: 500, fill: 'forwards' });
@@ -1354,7 +1401,7 @@ async function gLoeschen(ctx, n) {
     }));
     if (isFirst(t, 'loeschen')) wait(1800).then(() => { if (!out) demoTap(fires[0]); }).catch(() => {});
     (async () => { while (!done) { await wait(1000); if (!done && Date.now() - last > 8000) { last = Date.now(); speak('loeschen_hint'); const f = fires.find(x => x._hp > 0); if (f) demoTap(f); } } })().catch(() => {});
-    await p;
+    await p; clearInterval(sm);
     SFX.ok(); vib(); await say('loeschen_aus');
     ctx.report(0); await wait(500);
   }
@@ -1407,8 +1454,8 @@ const gAusruestung = (ctx, n) => vocabTapGame(ctx, n, FWITEMS, 'aus', 'ausruestu
 const ACFG = [null, { red: [1500, 2600], green: 0 }, { red: [2200, 4200], green: 0 }, { red: [2000, 4500], green: 3200 }];
 async function gAmpel(ctx, n) {
   frame();
-  let dashes = ''; for (let x = 20; x < 1600; x += 120) dashes += `<rect x="${x}" y="682" width="60" height="8" fill="#fff" opacity=".85"/>`;
-  svgBox(`<svg viewBox="0 0 1600 900"><rect x="0" y="600" width="1600" height="170" fill="#616161"/><rect x="0" y="594" width="1600" height="10" fill="#9e9e9e"/><rect x="0" y="766" width="1600" height="10" fill="#9e9e9e"/>${dashes}<rect x="930" y="606" width="16" height="158" fill="#fff"/></svg>`, 0, 0, 1600, 900).style.pointerEvents = 'none';
+  let dashes = ''; for (let x = -580; x < 2200; x += 120) dashes += `<rect x="${x}" y="682" width="60" height="8" fill="#fff" opacity=".85"/>`;
+  svgBox(`<svg viewBox="-600 0 2800 900"><rect x="-600" y="600" width="2800" height="170" fill="#616161"/><rect x="-600" y="594" width="2800" height="10" fill="#9e9e9e"/><rect x="-600" y="766" width="2800" height="10" fill="#9e9e9e"/>${dashes}<rect x="930" y="606" width="16" height="158" fill="#fff"/></svg>`, -600, 0, 2800, 900).style.pointerEvents = 'none';
   const amp = svgBox(ampelSvg('red'), 1000, 180, 120, 420); amp.style.zIndex = 5;
   let state = 'red'; const setL = s => { state = s; amp.innerHTML = ampelSvg(s); if (s === 'green') SFX.pop(); };
   for (let t = 0; t < n; t++) {
@@ -1417,7 +1464,7 @@ async function gAmpel(ctx, n) {
     const L = ctx.level(), c = ACFG[L];
     setL('red');
     const car = vehNode('polizei', -480, 700, 420, 'veh car'); car.style.zIndex = 6;
-    SFX.engine(1); await G(moveTo(car, 380, parseFloat(car.style.top), 1000, 'ease-out'));
+    SFX.engine(1); await G(drive(car, 380, parseFloat(car.style.top), 1000, 'ease-out'));
     setTask(t === 0 ? 'ampel' : 'ampel_kurz', '<div class="emo big">🔴</div><div class="emo big">✋</div><div style="width:24px"></div><div class="emo big">🟢</div>' + ARR + pic(vehSvg('polizei'), 150, 90));
     let errors = 0, redErr = false, done = false;
     const p = G(new Promise(res => {
@@ -1443,7 +1490,7 @@ async function gAmpel(ctx, n) {
       }
     })().catch(() => {});
     await p;
-    SFX.horn(); SFX.engine(1.2); await G(moveTo(car, 1800, parseFloat(car.style.top), 1300, 'ease-in')); car.remove();
+    SFX.horn(); SFX.engine(1.2); await G(drive(car, 1800, parseFloat(car.style.top), 1300, 'ease-in')); car.remove();
     await say(errors ? 'lob1' : 'ampel_toll'); SFX.ok(); vib();
     ctx.report(errors);
   }
@@ -1544,7 +1591,7 @@ async function gLanden(ctx, n) {
     const p = G(new Promise(res => {
       Drag.addItem(hl, async (td, tn, it) => {
         it.locked = true; const pr = lrect(tn);
-        await moveTo(hl, pr.cx - HW / 2, pr.cy - HH * .764, 400); SFX.thud();
+        await drive(vehOn(hl, 'heli'), pr.cx - HW / 2, pr.cy - HH * .764, 400); SFX.thud();
         if (td.n === target) { res(errors); return true; }
         errors++; await G(say('landen_nein')).catch(() => {});
         if (errors >= 2) { glow(right); demoDrag(hl, right); }
@@ -1555,7 +1602,7 @@ async function gLanden(ctx, n) {
     if (isFirst(t, 'landen')) wait(2400).then(() => { if (parseFloat(hl.style.left) === HX) demoDrag(hl, right); }).catch(() => {});
     errors = await p; glow(right, false);
     await praise(); ctx.report(errors);
-    await wait(300); SFX.engine(1); await G(moveTo(hl, HX, HY, 900));
+    await wait(300); SFX.engine(1); await G(drive(hl, HX, HY, 900));
   }
 }
 
@@ -1643,8 +1690,8 @@ async function gKoffer(ctx, n) {
 /* Sätze für Feuerwehr, Polizei, Hubschrauber */
 Object.assign(PH, {
   tap_bagger: 'Hallo {name}! Ich bin Bruno, der Bagger.', schlaf_bagger: 'Der Bagger schläft jetzt und ist in der Garage.',
-  hallo_feuerwehr: 'Tatü tata! Ich bin Fiete, das Feuerwehrauto. Heute haben wir wichtige Einsätze. Hilfst du mir?',
-  tap_feuerwehr: 'Hallo {name}! Ich bin Fiete, das Feuerwehrauto.',
+  hallo_feuerwehr: 'Tatü tata! Ich bin Flo, das Feuerwehrauto. Heute haben wir wichtige Einsätze. Hilfst du mir?',
+  tap_feuerwehr: 'Hallo {name}! Ich bin Flo, das Feuerwehrauto.',
   ende_feuerwehr: 'Puh, das waren tolle Einsätze. Ich fahre in die Feuerwache und schlafe. Bis bald, {name}!',
   schlaf_feuerwehr: 'Das Feuerwehrauto schläft jetzt und ist in der Feuerwache.',
   badge_done_feuerwehr: 'Toll! Du bekommst das Feuerwehr-Abzeichen!', badge_name_feuerwehr: 'Das Feuerwehr-Abzeichen',
@@ -1682,8 +1729,433 @@ for (const [id, , art] of SUCH) { PH['such_wo_' + id] = 'Wo ist ' + art + '?'; P
 for (const [id, , art] of DOC) { PH['kof_' + id] = 'Pack ' + art + ' in den Koffer!'; PH['kof_das_' + id] = (id === 'handschuhe' ? 'Das sind ' : 'Das ist ') + art + '.'; }
 for (const p in TEDDY_PARTS) { const [am, art] = TEDDY_PARTS[p]; PH['teddy_' + p] = 'Der Teddy hat Aua ' + am + '. Wo ist ' + art + '?'; PH['teddy_wo_' + p] = 'Wo ist ' + art + '?'; PH['teddy_das_' + p] = 'Das ist ' + art + '.'; }
 
+/* =========================================================
+   ANIMATIONEN: Fahren (Räder, Ketten, Staub), Wasserstrahl, Wind
+   ========================================================= */
+function puff(x, y, s = 1, cls = 'dust', dx = -40) {
+  const d = put(E('div', cls), x - 22 * s, y - 34 * s, 44 * s, 44 * s); d.style.zIndex = 2; d.style.pointerEvents = 'none';
+  d.animate([{ opacity: .8, scale: .4 }, { opacity: 0, scale: 1.9, translate: `${dx}px -34px` }], { duration: 750, easing: 'ease-out' });
+  setTimeout(() => d.remove(), 780);
+}
+/* Fahrzeug fahren lassen: Räder drehen, Ketten laufen, Staub hinter dem Fahrzeug (Hubschrauber: Wind) */
+function drive(node, x, y, ms, ease = 'ease-in-out') {
+  const id = node._veh || 'kipper', dir = x < parseFloat(node.style.left) ? -1 : 1;
+  node.classList.add('driving');
+  const iv = setInterval(() => {
+    if (!node.isConnected) return; const r = lrect(node);
+    if (id === 'heli') puff(r.cx + rnd(-60, 60), r.y + r.h + 10, .9, 'wind', 0);
+    else puff(dir > 0 ? r.x + r.w * .14 : r.x + r.w * .86, r.y + r.h * VB[id][2], id === 'bagger' ? 1.3 : .9, 'dust', -dir * 50);
+  }, FAST ? 2000 : 120);
+  return moveTo(node, x, y, ms, ease).then(() => { clearInterval(iv); node.classList.remove('driving'); });
+}
+function vehOn(node, id) { node._veh = id; return node; }
+/* Wasserstrahl vom Feuerwehrauto zum Ziel */
+function jet(from, r) {
+  const ex = r.cx, ey = r.cy, cx = (from[0] + ex) / 2, cy = Math.min(from[1], ey) - 150;
+  const d = `M${from[0]} ${from[1]} Q${cx} ${cy} ${ex} ${ey}`;
+  const sv = svgBox(`<svg viewBox="0 0 1600 900"><path d="${d}" fill="none" stroke="#4fc3f7" stroke-width="24" stroke-linecap="round" opacity=".8"/><path d="${d}" fill="none" stroke="#e1f5fe" stroke-width="9" stroke-linecap="round"/></svg>`, 0, 0, 1600, 900);
+  sv.style.pointerEvents = 'none'; sv.style.zIndex = 7;
+  sv.querySelectorAll('path').forEach(p => { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: FAST ? 10 : 230, fill: 'forwards' }); });
+  setTimeout(() => { for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + (i - 2.5) * .45; const s = emoBox('💧', ex - 18, ey - 18, 36); s.style.zIndex = 9; s.style.pointerEvents = 'none'; s.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: `${Math.cos(a) * 110}px ${Math.sin(a) * 90 + 40}px` }], { duration: 600, easing: 'ease-out' }); setTimeout(() => s.remove(), 620); } }, FAST ? 10 : 200);
+  setTimeout(() => sv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }), FAST ? 20 : 480);
+  setTimeout(() => sv.remove(), FAST ? 40 : 780);
+}
+function smokeLoop(fires) {
+  const iv = setInterval(() => { for (const f of fires) { if (f._hp > 0 && f.isConnected && Math.random() < .6) { const r = lrect(f); puff(r.cx + rnd(-20, 20), r.y + 10, 1.1, 'smoke', rnd(-20, 20)); } } if (!fires.some(f => f.isConnected && f._hp > 0)) clearInterval(iv); }, 600);
+  return iv;
+}
+/* Physik-Schleife (bricht ab, wenn der Bildschirm wechselt) */
+function physics(step) {
+  return new Promise(res => {
+    let last = performance.now(); const token = SES;
+    const tick = now => {
+      const dt = Math.min(.04, (now - last) / 1000) * (FAST ? 4 : 1); last = now;
+      if (token !== SES || !stage.isConnected) return res(false);
+      if (step(dt) === false) return res(true);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+/* =========================================================
+   NEUE SPIELE
+   ========================================================= */
+
+/* A) Ausmalen – jede Figur malt ihr eigenes Fahrzeug */
+const PAL = [['rot', '#e53935'], ['blau', '#1e88e5'], ['gelb', '#fdd835'], ['gruen', '#43a047'], ['orange', '#fb8c00'], ['lila', '#8e24aa'], ['braun', '#795548'], ['schwarz', '#424242']];
+const MALCFG = [null, { pal: 6, guided: 0 }, { pal: 4, guided: 3 }, { pal: 8, guided: 4 }];
+async function gMalen(ctx, n, veh) {
+  for (let t = 0; t < n; t++) {
+    if (t > 0 && ctx.timeUp()) break;
+    frame();
+    const L = ctx.level(), c = MALCFG[L], [vw, vh] = VB[veh];
+    const sc = Math.min(1000 / vw, 520 / vh), W = vw * sc, H = vh * sc, X = 800 - W / 2, Y = 210 + (520 - H) / 2;
+    const box = svgBox(vehSvg(veh), X, Y, W, H, 'malbild'); box.style.zIndex = 4;
+    const svg = box.querySelector('svg');
+    svg.querySelectorAll('.bl,.rotor,.eyes').forEach(e => e.classList.remove('bl', 'rotor', 'eyes'));
+    svg.querySelectorAll('.lids').forEach(e => e.remove());
+    svg.querySelectorAll('text').forEach(e => e.setAttribute('fill', O));
+    const regs = [...svg.querySelectorAll('path,rect,circle,ellipse,polygon')].filter(el => { const f = (el.getAttribute('fill') || '').toLowerCase(); return f && f !== 'none' && f !== O && !(f === '#fff' && el.getAttribute('r') && +el.getAttribute('r') < 12) && !(f === O); });
+    regs.forEach(el => { el.setAttribute('fill', '#ffffff'); el.classList.add('reg'); el.removeAttribute('opacity'); });
+    [...svg.querySelectorAll('polyline,path,line')].filter(el => { const st = (el.getAttribute('stroke') || '').toLowerCase(), w = +(el.getAttribute('stroke-width') || 0); return (el.getAttribute('fill') || 'none') === 'none' && st && st !== O && st !== '#555' && w >= 10; })
+      .forEach(el => { el.setAttribute('stroke', '#ffffff'); el.classList.add('reg'); el._stroke = true; });
+    regs.push(...svg.querySelectorAll('.reg')); for (let i = regs.length - 1; i >= 0; i--) if (regs.indexOf(regs[i]) !== i) regs.splice(i, 1);
+    const pal = PAL.slice(0, c.pal), PW = 112, gap = 26, px0 = 800 - (pal.length * PW + (pal.length - 1) * gap) / 2;
+    let cur = null, painted = new Set(), errors = 0, want = null, guidedLeft = c.guided, done = false, check = null;
+    const blobs = pal.map(([id, hex], i) => {
+      const b = put(E('div', 'blob'), px0 + i * (PW + gap), 770, PW, PW); b.style.background = hex; b._c = id; b._hex = hex;
+      onTap(b, () => {
+        blobs.forEach(x => x.classList.remove('on')); b.classList.add('on'); cur = b; SFX.pop(); speak('col_' + id);
+        if (want && id !== want) { errors++; setTimeout(() => speak('malen_wo_' + want), 700); }
+      });
+      return b;
+    });
+    const askNext = () => {
+      if (guidedLeft > 0) { want = pick(pal.filter(p => p[0] !== want))[0]; guidedLeft--; setTask('malen_mit_' + want, `<div class="emo big">🖌️</div>` + ARR + `<div class="blob" style="position:static;width:90px;height:90px;background:${PAL.find(p => p[0] === want)[1]}"></div>`); }
+      else { want = null; setTask('malen', '<div class="emo big">🖌️</div>' + ARR + pic(vehSvg(veh), 140, 100)); }
+    };
+    askNext();
+    const showCheck = () => { if (check) return; check = svgBox(checkSvg(), 1440, 700, 140, 140, 'btn'); check.style.zIndex = 20; check.animate([{ scale: 0 }, { scale: 1 }], 300); onTap(check, () => { done = true; fin(); }); };
+    let fin;
+    const p = G(new Promise(res => { fin = res; }));
+    box.addEventListener('pointerdown', e => {
+      e.preventDefault(); e.stopPropagation(); if (done) return;
+      const el = e.target.closest && e.target.closest('.reg'); if (!el) return;
+      if (!cur) { speak('malen_farbe'); blobs.forEach(b => anim(b, 'bounce', 700)); return; }
+      if (want && cur._c !== want) { anim(cur, 'shake', 450); speak('malen_wo_' + want); return; }
+      el.setAttribute(el._stroke ? 'stroke' : 'fill', cur._hex); painted.add(el); SFX.pop();
+      el.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 250 });
+      const sr = stage.getBoundingClientRect(), x = (e.clientX - sr.left) / S.scale, y = (e.clientY - sr.top) / S.scale;
+      for (let i = 0; i < 5; i++) { const d = put(E('div', 'drop'), x - 9, y - 9, 18, 18); d.style.background = cur._hex; d.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: `${rnd(-60, 60)}px ${rnd(-60, 30)}px` }], { duration: 500, easing: 'ease-out' }); setTimeout(() => d.remove(), 520); }
+      if (want) { SFX.ok(); vib(); want = null; setTimeout(askNext, 500); }
+      if (painted.size >= Math.min(regs.length, 6) && !guidedLeft) showCheck();
+      if (painted.size >= regs.length) { done = true; setTimeout(fin, 600); }
+    });
+    setTimeout(() => { if (!done) { showCheck(); speak('malen_fertig'); } }, FAST ? 50 : 120000);
+    if (t === 0 && isNovice(ctx.id)) wait(2500).then(() => { if (!cur) demoTap(blobs[0]).then(() => { if (regs[0]) demoTap(regs[Math.floor(regs.length / 2)]); }); }).catch(() => {});
+    await p;
+    SFX.ok(); vib(); sparkles(X + W / 2, Y + H / 2, 10, '✨');
+    const clone = svg.cloneNode(true); clone.querySelectorAll('.reg').forEach(e => e.removeAttribute('class'));
+    P.album.push({ p: 'bild', svg: clone.outerHTML, d: today() });
+    const bilder = P.album.filter(a => a.p === 'bild'); if (bilder.length > 24) P.album.splice(P.album.indexOf(bilder[0]), 1);
+    saveP();
+    await say('malen_toll'); ctx.report(errors > 1 ? 1 : 0); await wait(600);
+  }
+}
+
+/* B) Runterstupsen – Steine von der Klippe in den Kipper */
+const STCFG = [null, { k: 3 }, { k: 5 }, { k: 6, exact: 1 }];
+async function gStupsen(ctx, n) {
+  const EDGE = 600, TOP = 260, GRAV = 2600;
+  for (let t = 0; t < n; t++) {
+    if (t > 0 && ctx.timeUp()) break;
+    frame();
+    const L = ctx.level(), c = STCFG[L], target = c.exact ? rnd(2, 4) : c.k;
+    svgBox(`<svg viewBox="0 0 1600 900"><path d="M0 ${TOP} L${EDGE} ${TOP} Q${EDGE + 30} ${TOP + 10} ${EDGE + 20} ${TOP + 60} L${EDGE - 20} 640 L0 640 Z" fill="#8d6e63" ${sw(6)}/><rect x="0" y="${TOP - 14}" width="${EDGE + 4}" height="18" rx="8" fill="#7cb342" ${sw(4)}/><circle cx="120" cy="380" r="14" fill="#6d4c41"/><circle cx="330" cy="470" r="20" fill="#6d4c41"/><circle cx="480" cy="360" r="11" fill="#6d4c41"/></svg>`, 0, 0, 1600, 900).style.pointerEvents = 'none';
+    const W = 420, k = W / 340, KX = 680, KY = Math.round(620 - 195 * k);
+    const kip = vehOn(kipperNode(1700, KY, W, '#ff9800', '#1e88e5'), 'kipper');
+    SFX.engine(1.2); await G(drive(kip, KX, KY, 1200, 'ease-out'));
+    const SZ = 96, xs = [40, 135, 230, 325, 420, 505].slice(6 - c.k);
+    const stones = xs.map((x, i) => { const s = svgBox(stoneSvg(GREYS[i % 4]), x, TOP - SZ + 8, SZ, SZ, 'btn'); s.style.zIndex = 6; s.animate([{ scale: 0 }, { scale: 1 }], { duration: 300, delay: i * 70, fill: 'backwards' }); return s; });
+    setTask(c.exact ? 'stupsen_' + target : 'stupsen', (c.exact ? `<div style="display:flex;gap:4px">${Array.from({ length: target }, () => pic(stoneSvg('#9e9e9e'), 58, 58)).join('')}</div>` : '<div class="emo big">👉</div>' + pic(stoneSvg('#9e9e9e'), 80, 80)) + ARR + pic(vehSvg('kipper'), 160, 104));
+    let count = 0, done = false, last = Date.now();
+    const p = G(new Promise(res => {
+      for (const s of stones) onTap(s, () => {
+        if (s._go || done) return; s._go = true; last = Date.now(); SFX.pop();
+        let x = parseFloat(s.style.left), y = parseFloat(s.style.top), vx = 450 + rnd(-25, 25), vy = 0, rot = 0, hop = 0, phase = 'roll';
+        physics(dt => {
+          if (phase === 'roll') { x += vx * dt; hop += dt * 9; y = TOP - SZ + 8 - Math.abs(Math.sin(hop)) * 26; if (x + SZ / 2 > EDGE) { phase = 'fall'; vy = -80; } }
+          else { vy += GRAV * dt; x += vx * dt; y += vy * dt; }
+          rot += vx * dt * 1.1; s.style.left = x + 'px'; s.style.top = y + 'px'; s.style.transform = `rotate(${rot}deg)`;
+          if (phase === 'fall' && y + SZ * .6 >= KY + 42 * k) {
+            const idx = count % 6; count++; s.style.transform = ''; loadInto(kip, s, idx); SFX.thud(); anim(kip, 'happy', 600);
+            puff(lrect(s).cx, KY + 42 * k, 1, 'dust', 30); SFX.count(count); speak('n' + count);
+            if (count >= target && !done) { done = true; setTimeout(res, FAST ? 10 : 900); }
+            return false;
+          }
+        });
+      });
+    }));
+    if (isFirst(t, 'stupsen')) wait(2200).then(() => { if (!count) demoTap(stones[stones.length - 1]); }).catch(() => {});
+    (async () => { while (!done) { await wait(1000); if (!done && Date.now() - last > 8000) { last = Date.now(); speak('stupsen_hint'); const s = stones.find(x => !x._go); if (s) demoTap(s); } } })().catch(() => {});
+    await p;
+    await praise('lob_zaehlen'); ctx.report(0);
+    SFX.engine(1.3); await G(drive(kip, 1750, KY, 1300, 'ease-in'));
+  }
+}
+
+/* C) Wasserballons werfen (Feuerwehr) – wischen = werfen, antippen = automatisch werfen */
+const WBCFG = [null, { n: 2, assist: .85, preview: 1 }, { n: 3, assist: .55, preview: 1 }, { n: 3, assist: .25, preview: 0 }];
+function balloonSvg() { return `<svg viewBox="0 0 100 110"><path d="M50 8 C80 8 92 34 88 56 C84 80 66 94 50 94 C34 94 16 80 12 56 C8 34 20 8 50 8Z" fill="#29b6f6" ${sw(5)}/><path d="M44 94 L50 104 L56 94Z" fill="#0288d1" ${sw(3)}/><ellipse cx="36" cy="34" rx="10" ry="15" fill="#fff" opacity=".5" transform="rotate(-25 36 34)"/></svg>`; }
+async function gWasserbomben(ctx, n) {
+  const GRAV = 1500;
+  for (let t = 0; t < n; t++) {
+    if (t > 0 && ctx.timeUp()) break;
+    frame();
+    const L = ctx.level(), c = WBCFG[L];
+    svgBox(projectSvg('haus', 3, true, false), 560, 116, 700, 560);
+    vehOn(vehNode('feuerwehr', 20, 620, 380), 'feuerwehr');
+    const fires = shuffle(FIRE_SPOTS).slice(0, c.n).map(([x, y]) => { const f = emoBox('🔥', x - 80, y - 95, 160, 'fire'); f._hp = 1; f.style.zIndex = 8; f.style.pointerEvents = 'none'; return f; });
+    const sm = smokeLoop(fires);
+    const BX = 430, BY = 420, BS = 100;
+    setTask('werfen', pic(balloonSvg(), 80, 88) + ARR + '<div class="emo big">🔥</div>');
+    let out = 0, done = false, misses = 0, ball = null;
+    const prev = put(E('div'), 0, 0, 1600, 900); prev.style.pointerEvents = 'none'; prev.style.zIndex = 9;
+    const p = G(new Promise(res => {
+      const spawn = () => {
+        if (done) return;
+        ball = svgBox(balloonSvg(), BX, BY, BS, BS * 1.1, 'btn'); ball.style.zIndex = 12; ball.animate([{ scale: 0 }, { scale: 1 }], { duration: 300, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+        const b = ball; let pts = [], dragging = false;
+        const lpos = e => { const sr = stage.getBoundingClientRect(); return [(e.clientX - sr.left) / S.scale, (e.clientY - sr.top) / S.scale, performance.now()]; };
+        b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (b._thrown) return; dragging = true; try { b.setPointerCapture(e.pointerId); } catch (x) {} pts = [lpos(e)]; });
+        b.addEventListener('pointermove', e => {
+          if (!dragging) return; const q = lpos(e); pts.push(q); if (pts.length > 8) pts.shift();
+          const nx = Math.min(560, Math.max(60, q[0])), ny = Math.min(560, Math.max(150, q[1]));
+          b.style.left = nx - BS / 2 + 'px'; b.style.top = ny - BS / 2 + 'px';
+          if (c.preview && pts.length > 2) { const v = vel(); drawPreview(nx, ny, v); }
+        });
+        const vel = () => { const a = pts[0], z = pts[pts.length - 1], dt = Math.max(.016, (z[2] - a[2]) / 1000); return [(z[0] - a[0]) / dt, (z[1] - a[1]) / dt]; };
+        const drawPreview = (x, y, v) => { const [vx, vy] = assistV(x, y, v); let h = ''; for (let i = 1; i < 9; i++) { const tt = i * .07; h += `<div class="pdot" style="left:${x + vx * tt - 7}px;top:${y + vy * tt + .5 * GRAV * tt * tt - 7}px"></div>`; } prev.innerHTML = h; };
+        const assistV = (x, y, v) => {
+          const live = fires.filter(f => f._hp > 0); if (!live.length) return v;
+          let sp = Math.hypot(v[0], v[1]); const tap = sp < 250; if (tap) sp = 900;
+          const ang = Math.atan2(v[1], v[0]);
+          const tgt = tap ? live[0] : live.map(f => { const r = lrect(f); return [f, Math.abs(Math.atan2(r.cy - y, r.cx - x) - ang)]; }).sort((a, b) => a[1] - b[1])[0][0];
+          const r = lrect(tgt), dx = r.cx - x, dy = r.cy - y, T = Math.max(.45, Math.min(1, Math.hypot(dx, dy) / 900));
+          const need = [dx / T, (dy - .5 * GRAV * T * T) / T], a = tap ? 1 : c.assist;
+          return [v[0] * (1 - a) + need[0] * a, v[1] * (1 - a) + need[1] * a];
+        };
+        const up = e => {
+          if (!dragging) return; dragging = false; prev.innerHTML = '';
+          const r0 = lrect(b), v = assistV(r0.cx, r0.cy, pts.length > 1 ? vel() : [0, 0]); b._thrown = true;
+          let x = r0.cx, y = r0.cy, [vx, vy] = v, rot = 0; SFX.noise(.12, .04, 900);
+          physics(dt => {
+            vy += GRAV * dt; x += vx * dt; y += vy * dt; rot += dt * 300;
+            b.style.left = x - BS / 2 + 'px'; b.style.top = y - BS / 2 + 'px'; b.style.transform = `rotate(${rot}deg)`;
+            for (const f of fires) { if (f._hp <= 0) continue; const r = lrect(f); if (Math.hypot(r.cx - x, r.cy - y) < 95) {
+              f._hp = 0; out++; b.remove(); splash(x, y, '#29b6f6'); SFX.noise(.3, .07, 2000);
+              f.classList.remove('fire'); f.animate([{ opacity: 1 }, { opacity: 0, translate: '0 -50px' }], { duration: 500, fill: 'forwards' });
+              puff(r.cx, r.cy, 1.6, 'smoke', 0); SFX.count(out); speak('n' + out);
+              if (out === c.n) { done = true; setTimeout(res, FAST ? 10 : 800); } else setTimeout(spawn, 500);
+              return false; } }
+            if (y > 640 || x > 1650 || x < -100) { b.remove(); splash(Math.min(1580, Math.max(20, x)), 630, '#29b6f6'); misses++; SFX.soft(); if (misses % 3 === 0) speak('werfen_hint'); setTimeout(spawn, 500); return false; }
+          });
+        };
+        b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+      };
+      spawn();
+    }));
+    if (isFirst(t, 'wasserbomben')) wait(2500).then(() => { if (!out && ball && ball.isConnected) { const r = lrect(fires[0]); demoDrag(ball, fires[0]); } }).catch(() => {});
+    await p; clearInterval(sm);
+    SFX.ok(); vib(); await say('loeschen_aus');
+    ctx.report(misses >= 5 ? 1 : 0); await wait(400);
+  }
+}
+function splash(x, y, col) {
+  for (let i = 0; i < 8; i++) { const a = -Math.PI + i / 7 * Math.PI; const d = put(E('div', 'drop'), x - 10, y - 10, 20, 20); d.style.background = col; d.style.zIndex = 11; d.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: `${Math.cos(a) * 90}px ${Math.sin(a) * 80 + 30}px` }], { duration: 550, easing: 'ease-out' }); setTimeout(() => d.remove(), 570); }
+}
+
+/* D) Pakete abwerfen (Hubschrauber) – im richtigen Moment tippen */
+const PKCFG = [null, { w: 380, sp: 200, move: 0 }, { w: 280, sp: 290, move: 0 }, { w: 240, sp: 300, move: 170 }];
+function islandSvg(boat) {
+  return boat ? `<svg viewBox="0 0 300 120"><path d="M10 50 L290 50 L250 110 L50 110 Z" fill="#ff7043" ${sw(5)}/><rect x="110" y="10" width="90" height="42" rx="6" fill="#fff" ${sw(4)}/><path d="M140 70 L160 70 M150 60 L150 80" stroke="#fff" stroke-width="8"/></svg>`
+    : `<svg viewBox="0 0 400 140"><ellipse cx="200" cy="90" rx="190" ry="45" fill="#ffe082" ${sw(5)}/><path d="M170 70 L230 110 M230 70 L170 110" stroke="#e53935" stroke-width="12" stroke-linecap="round"/><path d="M320 80 Q310 30 330 10" fill="none" stroke="#795548" stroke-width="10"/><path d="M330 12 q-40 -10 -60 14 M330 12 q40 -12 56 12 M330 12 q-10 -30 -36 -34" fill="none" stroke="#43a047" stroke-width="10" stroke-linecap="round"/></svg>`;
+}
+async function gPakete(ctx, n) {
+  frame();
+  let waves = ''; for (let x = 0; x < 1600; x += 90) waves += `<path d="M${x} 690 q22 -14 45 0 q22 14 45 0" fill="none" stroke="#fff" stroke-width="4" opacity=".6"/>`;
+  for (let x = -600; x < 0; x += 90) waves += `<path d="M${x} 690 q22 -14 45 0 q22 14 45 0" fill="none" stroke="#fff" stroke-width="4" opacity=".6"/>`;
+  for (let x = 1600; x < 2200; x += 90) waves += `<path d="M${x} 690 q22 -14 45 0 q22 14 45 0" fill="none" stroke="#fff" stroke-width="4" opacity=".6"/>`;
+  svgBox(`<svg viewBox="-600 0 2800 900"><rect x="-600" y="660" width="2800" height="400" fill="#4fc3f7"/>${waves}</svg>`, -600, 0, 2800, 900).style.pointerEvents = 'none';
+  const HW = 260, HH = HW * 220 / 360;
+  const hl = vehOn(svgBox(vehSvg('heli'), 200, 200, HW, HH, 'veh idle'), 'heli'); hl.style.zIndex = 12;
+  const st = { hx: 200, hdir: 1, sp: 200, tx: 800, tx0: 800, move: 0, tt: 0, isl: null, tw: 300, pkg: null, dropping: false, running: true, onMove: null };
+  physics(dt => {
+    if (!st.running) return false;
+    st.hx += st.hdir * st.sp * dt; if (st.hx > 1320) st.hdir = -1; if (st.hx < 80) st.hdir = 1;
+    hl.style.left = st.hx + 'px'; hl.querySelector('svg').style.transform = st.hdir < 0 ? 'scaleX(-1)' : '';
+    if (st.move && st.isl) { st.tt += dt; st.tx = st.tx0 + Math.sin(st.tt * 1.1) * st.move; st.isl.style.left = st.tx - st.tw / 2 + 'px'; }
+    if (st.pkg && !st.dropping) { st.pkg.style.left = st.hx + HW / 2 - 40 + 'px'; st.pkg.style.top = 200 + HH - 10 + 'px'; }
+    st.onMove && st.onMove();
+  });
+  const tapLayer = put(E('div'), 0, 200, 1600, 700); tapLayer.style.zIndex = 15;
+  let onDrop = null; onTap(tapLayer, () => onDrop && onDrop());
+  const attach = () => { st.pkg = emoBox('📦', st.hx + HW / 2 - 40, 200 + HH - 10, 80); st.pkg.style.zIndex = 11; st.pkg.style.pointerEvents = 'none'; st.pkg.animate([{ scale: 0 }, { scale: 1 }], 250); };
+  try {
+    for (let t = 0; t < n; t++) {
+      if (t > 0 && ctx.timeUp()) break;
+      const L = ctx.level(), c = PKCFG[L], boat = !!c.move;
+      st.sp = c.sp; st.move = c.move; st.tw = c.w; st.tx0 = st.tx = rnd(450, 1050); st.tt = 0;
+      st.isl = svgBox(islandSvg(boat), st.tx - c.w / 2, 600, c.w, c.w * (boat ? .4 : .35)); st.isl.style.zIndex = 3;
+      setTask('pakete', pic(vehSvg('heli'), 110, 68) + '<div class="emo big">📦</div>' + ARR + pic(islandSvg(boat), 150, 54));
+      let errors = 0, hinted = false; st.dropping = false; attach();
+      st.onMove = () => { if (isFirst(t, 'pakete') && !hinted && !st.dropping && Math.abs(st.hx + HW / 2 - st.tx) < 40) { hinted = true; demoTap(st.isl); } };
+      const p = G(new Promise(res => {
+        onDrop = () => {
+          if (st.dropping || !st.pkg) return; st.dropping = true; SFX.pop();
+          const b = st.pkg; let x = st.hx + HW / 2, y = 200 + HH + 30, vx = st.hdir * st.sp * .9, vy = 0, rot = 0;
+          physics(dt => {
+            vy += 1800 * dt; x += vx * dt; y += vy * dt; rot += vx * dt * .3;
+            b.style.left = x - 40 + 'px'; b.style.top = y - 40 + 'px'; b.style.transform = `rotate(${rot}deg)`;
+            if (y >= 640) {
+              if (Math.abs(x - st.tx) < st.tw / 2 - 10) {
+                b.style.transform = ''; b.style.top = '600px'; st.pkg = null; SFX.thud(); puff(x, 660, 1.2, 'dust', 0);
+                const h = emoBox('🙌', x - 45, 510, 90); h.style.pointerEvents = 'none'; h.animate([{ opacity: 0, translate: '0 30px' }, { opacity: 1, translate: '0 0' }], 300); sparkles(x, 620, 6);
+                setTimeout(() => res(errors), FAST ? 10 : 900);
+              } else { b.remove(); st.pkg = null; splash(x, 670, '#81d4fa'); SFX.noise(.3, .05, 1200); errors++; speak('paket_fast'); setTimeout(() => { st.dropping = false; attach(); }, 700); }
+              return false;
+            }
+          });
+        };
+      }));
+      errors = await p; onDrop = null; st.onMove = null;
+      await praise(); ctx.report(errors);
+      await wait(400); st.isl.remove(); st.isl = null;
+      [...stage.querySelectorAll('.emo')].filter(e => e.textContent === '📦' || e.textContent === '🙌').forEach(e => e.remove());
+    }
+  } finally { st.running = false; }
+}
+
+/* E) Nachfahren: Schlauch legen, zur Wache fahren, zum Krankenhaus fliegen (Vorschreib-Übung) */
+const TPATH = { 1: 'M 230 560 C 600 500, 1000 640, 1370 560', 2: 'M 230 640 C 520 200, 1000 880, 1370 420', 3: 'M 210 620 Q 360 300 510 450 T 810 450 T 1110 450 T 1400 420' };
+function hydrantSvg() { return `<svg viewBox="0 0 80 120"><rect x="18" y="30" width="44" height="80" rx="10" fill="#e53935" ${sw(5)}/><rect x="6" y="54" width="68" height="18" rx="6" fill="#c62828" ${sw(4)}/><path d="M18 34 Q40 6 62 34Z" fill="#e53935" ${sw(4)}/><rect x="10" y="108" width="60" height="10" rx="4" fill="#9e9e9e" ${sw(3)}/></svg>`; }
+function hospitalSvg() { return `<svg viewBox="0 0 260 260"><rect x="20" y="60" width="220" height="190" fill="#eceff1" ${sw(6)}/>${[0, 1, 2].map(r => [0, 1, 2].map(c => `<rect x="${44 + c * 66}" y="${120 + r * 42}" width="42" height="28" fill="#cdeeff" ${sw(3)}/>`).join('')).join('')}<rect x="60" y="34" width="140" height="30" rx="6" fill="#fff" ${sw(4)}/><text x="130" y="57" font-size="24" font-weight="900" text-anchor="middle" fill="#e53935" font-family="system-ui,sans-serif">H</text><rect x="110" y="200" width="40" height="50" fill="#90a4ae" ${sw(4)}/></svg>`; }
+async function traceGame(ctx, n, o) {
+  for (let t = 0; t < n; t++) {
+    if (t > 0 && ctx.timeUp()) break;
+    frame();
+    const L = ctx.level(), tol = [0, 125, 105, 85][L];
+    const d = o.dy ? TPATH[L].replace(/(\d+(\.\d+)?) (\d+(\.\d+)?)/g, (m, a, _, b) => a + ' ' + (+b + o.dy)) : TPATH[L];
+    const sc = svgBox(`<svg viewBox="0 0 1600 900">${o.guide(d)}<path class="prog" d="${d}" fill="none" stroke="${o.color}" stroke-width="${o.pw}" stroke-linecap="round"/>${o.prog2 ? `<path class="prog2" d="${d}" fill="none" stroke="${o.prog2}" stroke-width="${o.pw * .45}" stroke-linecap="round"/>` : ''}<path class="guide" d="${d}" fill="none" stroke="none"/></svg>`, 0, 0, 1600, 900);
+    sc.style.zIndex = 2; sc.style.pointerEvents = 'none';
+    const gp = sc.querySelector('.guide'), LT = gp.getTotalLength(), N = 180, pts = [];
+    for (let i = 0; i < N; i++) { const q = gp.getPointAtLength(LT * i / (N - 1)); pts.push([q.x, q.y]); }
+    const progs = [...sc.querySelectorAll('.prog,.prog2')]; progs.forEach(p => { p.style.strokeDasharray = LT; p.style.strokeDashoffset = LT; });
+    o.decor && o.decor(pts);
+    const mv = o.mover(); mv.style.zIndex = 12; mv.style.pointerEvents = 'none';
+    const place = i => { const [x, y] = pts[i], [x2, y2] = pts[Math.min(N - 1, i + 3)], [x1, y1] = pts[Math.max(0, i - 3)]; let a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI; if (o.tilt) a = Math.max(-o.tilt, Math.min(o.tilt, a)); mv.style.left = x - mv._w / 2 + 'px'; mv.style.top = y - mv._h * (o.anchor || .5) + 'px'; mv.style.transform = o.rotate === false ? '' : `rotate(${a}deg)`; progs.forEach(p => p.style.strokeDashoffset = LT * (1 - i / (N - 1))); };
+    let prog = 0; place(0);
+    setTask(o.key, o.pic);
+    const layer = put(E('div'), 0, 200, 1600, 700); layer.style.zIndex = 15; layer.style.touchAction = 'none';
+    let tracking = false, lost = 0, last = Date.now(), done = false, lastHint = 0;
+    const p = G(new Promise(res => {
+      const lp = e => { const sr = stage.getBoundingClientRect(); return [(e.clientX - sr.left) / S.scale, (e.clientY - sr.top) / S.scale]; };
+      layer.addEventListener('pointerdown', e => { e.preventDefault(); const [x, y] = lp(e); if (Math.hypot(x - pts[prog][0], y - pts[prog][1]) < tol + 60) { tracking = true; mv.classList.add('driving'); try { layer.setPointerCapture(e.pointerId); } catch (z) {} } else if (Date.now() - lastHint > 2500) { lastHint = Date.now(); demoTap(mv); } });
+      layer.addEventListener('pointermove', e => {
+        if (!tracking || done) return; const [x, y] = lp(e); last = Date.now();
+        let bi = prog, bd = 1e9; for (let i = prog; i < Math.min(N, prog + 28); i++) { const dd = Math.hypot(x - pts[i][0], y - pts[i][1]); if (dd < bd) { bd = dd; bi = i; } }
+        if (bd < tol) { if (bi > prog) { if (Math.floor(bi / 18) > Math.floor(prog / 18)) SFX.tone(500 + bi * 3, .06, 'sine', .06); prog = bi; place(prog); o.fx && o.fx(pts[prog]); } if (prog >= N - 3) { done = true; tracking = false; mv.classList.remove('driving'); setTimeout(res, 100); } }
+        else if (bd > tol * 1.7) { tracking = false; mv.classList.remove('driving'); lost++; anim(mv, 'shake', 450); if (Date.now() - lastHint > 2500) { lastHint = Date.now(); speak('spur_hint'); } }
+      });
+      const up = () => { tracking = false; mv.classList.remove('driving'); }; layer.addEventListener('pointerup', up); layer.addEventListener('pointercancel', up);
+    }));
+    const demo = () => { const h = handNode(pts[prog][0], pts[prog][1]); const kf = []; for (let i = prog; i < Math.min(N, prog + 70); i += 6) kf.push({ transform: `translate(${pts[i][0] - pts[prog][0]}px,${pts[i][1] - pts[prog][1]}px)` }); animDone(h.animate(kf, { duration: FAST ? 50 : 2200, easing: 'ease-in-out' })).then(() => h.remove()); };
+    if (isFirst(t, ctx.id)) wait(2200).then(() => { if (!prog) demo(); }).catch(() => {});
+    (async () => { while (!done) { await wait(1000); if (!done && Date.now() - last > 9000) { last = Date.now(); speak(o.key); demo(); } } })().catch(() => {});
+    await p; layer.remove();
+    await o.done(pts, mv);
+    await praise(); ctx.report(lost >= 3 ? 1 : 0); await wait(400);
+  }
+}
+const gSchlauch = (ctx, n) => traceGame(ctx, n, {
+  key: 'schlauch', color: '#8e1d1d', pw: 26, prog2: '#e53935',
+  guide: d => `<path d="${d}" fill="none" stroke="#fff" stroke-width="64" stroke-linecap="round" opacity=".45"/><path d="${d}" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="3 22" stroke-linecap="round"/>`,
+  pic: pic(hydrantSvg(), 60, 90) + ARR + pic(vehSvg('feuerwehr'), 160, 98),
+  decor: pts => { svgBox(hydrantSvg(), pts[0][0] - 50, pts[0][1] - 130, 100, 150).style.zIndex = 3; const tr = vehOn(vehNode('feuerwehr', pts[pts.length - 1][0] - 40, pts[pts.length - 1][1] + 60, 300), 'feuerwehr'); tr.style.zIndex = 3; },
+  mover: () => { const m = svgBox(`<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="#ffc107" ${sw(5)}/><circle cx="30" cy="30" r="10" fill="#8d6e63" ${sw(3)}/></svg>`, 0, 0, 70, 70); m._w = 70; m._h = 70; return m; },
+  rotate: false,
+  done: async (pts, mv) => {
+    const sc = stage.querySelector('.prog2'); if (sc) { sc.setAttribute('stroke', '#4fc3f7'); sc.style.strokeDasharray = '18 18'; sc.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: -144 }], { duration: 600, iterations: 3 }); }
+    SFX.noise(.6, .05, 1500); await wait(900);
+    const e = pts[pts.length - 1]; jet([e[0] + 140, e[1] - 30], { cx: e[0] + 60, cy: 220 }); await say('schlauch_ok');
+  }
+});
+const gFahren = (ctx, n) => traceGame(ctx, n, {
+  key: 'fahren', color: '#90caf9', pw: 14,
+  guide: d => `<path d="${d}" fill="none" stroke="#616161" stroke-width="96" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="26 22"/>`,
+  pic: pic(vehSvg('polizei'), 140, 84) + ARR + pic(garageSvg('polizei'), 120, 96),
+  decor: pts => { const e = pts[pts.length - 1]; svgBox(garageSvg('polizei'), e[0] - 70, e[1] - 200, 260, 208).style.zIndex = 1; },
+  mover: () => { const m = vehOn(svgBox(vehSvg('polizei'), 0, 0, 170, 101, 'veh'), 'polizei'); m._w = 170; m._h = 101; return m; },
+  anchor: .62,
+  done: async (pts, mv) => { SFX.siren(); mv.classList.add('flash'); await wait(800); SFX.horn(); await say('fahren_ok'); }
+});
+const gFlug = (ctx, n) => traceGame(ctx, n, {
+  key: 'flug', color: '#ffffff', pw: 12, dy: -150, tilt: 22,
+  guide: d => `<path d="${d}" fill="none" stroke="#fff" stroke-width="60" stroke-linecap="round" opacity=".35"/><path d="${d}" fill="none" stroke="#fff" stroke-width="12" stroke-dasharray="2 26" stroke-linecap="round"/>`,
+  pic: pic(vehSvg('heli'), 120, 74) + ARR + pic(hospitalSvg(), 90, 90),
+  decor: pts => { const e = pts[pts.length - 1]; svgBox(hospitalSvg(), e[0] - 110, Math.max(e[1] + 40, 360), 260, 260).style.zIndex = 1; svgBox(padSvg(1), pts[0][0] - 70, pts[0][1] + 40, 140, 140).style.zIndex = 1; },
+  mover: () => { const m = vehOn(svgBox(vehSvg('heli'), 0, 0, 200, 122, 'veh'), 'heli'); m._w = 200; m._h = 122; return m; },
+  fx: q => { if (Math.random() < .25) puff(q[0], q[1] + 70, .8, 'wind', 0); },
+  done: async (pts, mv) => { const e = pts[pts.length - 1]; await moveTo(mv, e[0] - 100, Math.max(e[1] + 40, 360) - 92, 700); mv.style.transform = ''; SFX.thud(); await say('flug_ok'); }
+});
+
+/* F) Mach mir nach! (Polizei) – Blaulicht, Hupe, Sirene */
+const NACH = [['licht', '#1e88e5'], ['hupe', '#fdd835'], ['sirene', '#e53935']];
+async function gNachmachen(ctx, n) {
+  frame();
+  const car = vehOn(vehNode('polizei', 560, 560, 480), 'polizei'); car.style.zIndex = 4;
+  const icon = { licht: `<svg viewBox="0 0 100 100"><path d="M24 70 Q24 26 50 26 Q76 26 76 70Z" fill="#64b5f6" ${sw(6)}/><rect x="16" y="68" width="68" height="14" rx="4" fill="#555" ${sw(4)}/></svg>`, hupe: '<div class="emo" style="font-size:96px">📯</div>', sirene: '<div class="emo" style="font-size:96px">🔊</div>' };
+  const btns = NACH.map(([id, col], i) => { const b = put(E('div', 'nbtn', icon[id]), 330 + i * 360, 650, 220, 200); b.style.background = col; b._id = id; return b; });
+  const fx = id => {
+    const b = btns.find(x => x._id === id); anim(b, 'bounce', 700); b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), 650);
+    if (id === 'licht') { car.classList.add('flash'); SFX.tone(880, .12, 'sine', .07); SFX.tone(880, .12, 'sine', .07, .25); setTimeout(() => car.classList.remove('flash'), 1100); }
+    if (id === 'hupe') { SFX.horn(); anim(car, 'happy', 600); }
+    if (id === 'sirene') { SFX.siren(); const r = lrect(car); for (let k = 0; k < 3; k++) setTimeout(() => puff(r.cx + 40, r.y + 10, 1.4, 'wave', 60), k * 250); }
+  };
+  let showing = false;
+  for (let t = 0; t < n; t++) {
+    if (t > 0 && ctx.timeUp()) break;
+    const L = ctx.level(), len = [0, 1, 2, 3][L];
+    const seq = Array.from({ length: len }, () => pick(NACH)[0]);
+    S._seq = seq;
+    let errors = 0;
+    const show = async () => {
+      showing = true;
+      setTask('nach_schau', '<div class="emo big">👀</div>' + ARR + '<div class="emo big">👆</div>');
+      await say('nach_schau');
+      for (const id of seq) { fx(id); await say('nach_' + id); await wait(450); }
+      await say('nach_du'); S.prompt = 'nach_du'; showing = false;
+    };
+    await show();
+    let i = 0, busy = false;
+    const p = G(new Promise(res => {
+      for (const b of btns) { b.onpointerdown = async e => {
+        e.preventDefault(); e.stopPropagation(); if (busy || showing) return;
+        fx(b._id);
+        if (b._id === seq[i]) { i++; if (i === seq.length) { busy = true; setTimeout(res, FAST ? 10 : 700); } return; }
+        busy = true; errors++; await wait(500);
+        try { await say('nach_nochmal'); i = 0; await show(); } catch (er) { if (er !== ABORT) console.error(er); }
+        busy = false;
+      }; }
+    }));
+    await p;
+    await praise(); ctx.report(errors); await wait(500);
+  }
+}
+
+/* Sätze für Ausmalen, Stupsen, Werfen, Abwerfen, Nachfahren, Nachmachen */
+Object.assign(PH, {
+  malen: 'Such dir eine Farbe aus und tipp auf das Bild!', malen_farbe: 'Tipp zuerst auf eine Farbe!',
+  malen_fertig: 'Bist du fertig? Dann tipp auf den grünen Haken.', malen_toll: 'Was für ein schönes Bild! Das kommt in deine Sammlung.', bild_name: 'Dein Bild!',
+  intro_malen_bagger: 'Jetzt darfst du Bruno bunt anmalen!', intro_malen_feuerwehr: 'Jetzt darfst du Flo bunt anmalen!', intro_malen_polizei: 'Jetzt darfst du Paula bunt anmalen!', intro_malen_heli: 'Jetzt darfst du Hanna bunt anmalen!',
+  intro_stupsen: 'Oben auf dem Berg liegen Steine. Stups sie runter in den Kipper!', stupsen: 'Tipp auf einen Stein, dann rollt er runter!', stupsen_hint: 'Tipp auf einen Stein!',
+  intro_wasserbomben: 'Wir werfen Wasserballons auf das Feuer!', werfen: 'Wirf den Wasserballon auf das Feuer! Wisch ihn hoch oder tipp ihn an.', werfen_hint: 'Wisch den Ballon in Richtung Feuer!',
+  intro_pakete: 'Auf der Insel brauchen die Leute Hilfe. Hanna wirft ihnen ein Paket zu!', pakete: 'Tipp, wenn Hanna über der Insel ist. Dann fällt das Paket runter!', paket_fast: 'Fast! Nochmal!',
+  intro_schlauch: 'Flo braucht Wasser! Leg den Schlauch vom Hydranten zum Feuerwehrauto.', schlauch: 'Fahr mit dem Finger den Weg entlang!', schlauch_ok: 'Wasser marsch!', spur_hint: 'Bleib mit dem Finger auf dem Weg!',
+  intro_fahren: 'Paula fährt zurück zur Polizeiwache. Fährst du sie?', fahren: 'Fahr mit dem Finger die Straße entlang zur Wache!', fahren_ok: 'Angekommen! Gut gefahren!',
+  intro_flug: 'Hanna muss schnell zum Krankenhaus fliegen. Fliegst du sie?', flug: 'Flieg mit dem Finger den Weg entlang zum Krankenhaus!', flug_ok: 'Gelandet! Hanna ist am Krankenhaus.',
+  intro_nachmachen: 'Paula zeigt dir etwas. Kannst du es nachmachen?', nach_schau: 'Schau genau hin!', nach_du: 'Jetzt du!',
+  nach_licht: 'Blaulicht!', nach_hupe: 'Hupe!', nach_sirene: 'Sirene!', nach_nochmal: 'Fast! Ich zeig es dir nochmal.'
+});
+{ const W = { rot: 'rot', blau: 'blau', gelb: 'gelb', gruen: 'grün', orange: 'orange', lila: 'lila', braun: 'braun', schwarz: 'schwarz' };
+  for (const [id] of PAL) { const w = W[id], Wd = w[0].toUpperCase() + w.slice(1); PH['col_' + id] = Wd + '!'; PH['malen_mit_' + id] = 'Mal etwas ' + w + ' an!'; PH['malen_wo_' + id] = 'Wo ist ' + Wd + '?'; } }
+['zwei', 'drei', 'vier'].forEach((w, i) => PH['stupsen_' + (i + 2)] = 'Stups genau ' + w + ' Steine in den Kipper!');
+
 const GAMES = { graben: gGraben, zaehlen: gZaehlen, farben: gFarben, gross: gGross, formen: gFormen, fahrzeug: gFahrzeug, praepos: gPraepos, reihe: gReihe, memory: gMemory,
-  loeschen: gLoeschen, leiter: gLeiter, ausruestung: gAusruestung, ampel: gAmpel, suchbild: gSuchbild, schatten: gSchatten, landen: gLanden, teddy: gTeddy, koffer: gKoffer };
+  loeschen: gLoeschen, leiter: gLeiter, ausruestung: gAusruestung, ampel: gAmpel, suchbild: gSuchbild, schatten: gSchatten, landen: gLanden, teddy: gTeddy, koffer: gKoffer,
+  malen_bagger: (c, n) => gMalen(c, n, 'bagger'), malen_feuerwehr: (c, n) => gMalen(c, n, 'feuerwehr'), malen_polizei: (c, n) => gMalen(c, n, 'polizei'), malen_heli: (c, n) => gMalen(c, n, 'heli'),
+  stupsen: gStupsen, wasserbomben: gWasserbomben, schlauch: gSchlauch, fahren: gFahren, nachmachen: gNachmachen, pakete: gPakete, flug: gFlug };
 
 /* =========================================================
    ABLAUF EINER SESSION
@@ -1734,8 +2206,8 @@ const VEH_W = 520;
 const FLY = id => id === 'heli' ? 150 : 0;
 async function driveVehicle(id, w = VEH_W, toX = 540) {
   const [vw, vh, gr] = VB[id], h = w * vh / vw, y = 620 - h * gr - FLY(id);
-  const node = svgBox(vehSvg(id), -w - 40, y, w, h, 'veh');
-  SFX.engine(1.4); await G(moveTo(node, toX, y, 1400, 'ease-out')); node.classList.add('idle');
+  const node = vehOn(svgBox(vehSvg(id), -w - 40, y, w, h, 'veh'), id);
+  SFX.engine(1.4); await G(drive(node, toX, y, 1400, 'ease-out')); node.classList.add('idle');
   return node;
 }
 async function sessionIntro(ch, proj) {
@@ -1751,7 +2223,7 @@ async function stationIntro(id) {
   frame({ bubble: false });
   const v = GAME_META[id].veh, node = await driveVehicle(v);
   await say('intro_' + id); await wait(300);
-  SFX.engine(1); await G(moveTo(node, 1700, parseFloat(node.style.top), 1000, 'ease-in'));
+  SFX.engine(1); await G(drive(node, 1700, parseFloat(node.style.top), 1000, 'ease-in'));
 }
 async function rewardStep(ch, proj, prev, st) {
   frame({ bubble: false });
@@ -1772,9 +2244,10 @@ async function endScene(ch, proj) {
   else svgBox(badgeSvg(ch, 4), 60, 230, 380, 320);
   svgBox(garageSvg(ch), 1000, 260, 500, 400);
   const v = CHARS[ch].veh, [vw, vh, gr] = VB[v], w = 190, h = w * vh / vw, fy = 594 - h * gr;
-  const b = svgBox(vehSvg(v), 470, v === 'heli' ? 300 : fy + 26, w, h, 'veh idle');
-  await wait(400); SFX.engine(2.2);
-  await G(moveTo(b, 1250 - w / 2, fy, 2200, 'ease-in-out'));
+  const b = vehOn(svgBox(vehSvg(v), 470, v === 'heli' ? 300 : fy + 26, w, h, 'veh idle'), v);
+  await wait(500); b.classList.add('sleepy'); await wait(700); SFX.yawn(); anim(b, 'happy', 900); await wait(1000);
+  SFX.engine(3);
+  await G(drive(b, 1250 - w / 2, fy, 3000, 'ease-in-out'));
   const door = doorNode(ch, 1150, 455, 200, 140, true); void door.offsetWidth; door.style.height = '140px';
   await wait(1500);
   put(E('div', 'zzz', 'z'), 1290, 380); setTimeout(() => put(E('div', 'zzz', 'Z'), 1330, 350), 800);
@@ -1824,7 +2297,7 @@ function showStart(dir = 0) {
   if (!asleep) {
     put(E('div', 'title', esc(c.title())), 0, 30, 1600, 130, pg);
     const [vw, vh, gr] = VB[c.veh], w = c.veh === 'polizei' ? 560 : 520, h = w * vh / vw;
-    const b = svgBox(vehSvg(c.veh), 170, Math.round(620 - h * gr - FLY(c.veh) * .8), w, h, 'veh idle', pg);
+    const b = vehOn(svgBox(vehSvg(c.veh), 170, Math.round(620 - h * gr - FLY(c.veh) * .8), w, h, 'veh idle', pg), c.veh);
     b.addEventListener('click', () => { SFX.init(); if (c.siren) SFX.siren(); else SFX.horn(); speak('tap_' + ch); anim(b, 'happy', 1500); });
     const pl = put(E('div', 'play', `<svg viewBox="0 0 100 100" width="150" height="150"><polygon points="34,22 82,50 34,78" fill="#fff" stroke="#2e5e1f" stroke-width="6" stroke-linejoin="round"/></svg>`), 990, 220, 300, 300, pg);
     pl.addEventListener('click', startTap);
@@ -1877,9 +2350,9 @@ function showAlbum(page = 0) {
   speak('album');
   list.slice(page * per, page * per + per).forEach((a, i) => {
     const x = 120 + (i % 4) * 360, y = 190 + Math.floor(i / 4) * 340;
-    const img = a.ch ? badgeSvg(a.ch, 4) : projectSvg(a.p, 4);
+    const img = a.p === 'bild' ? a.svg : a.ch ? badgeSvg(a.ch, 4) : projectSvg(a.p, 4);
     const t = put(E('div', 'tile', `<div style="width:280px;height:224px">${img.replace('<svg', '<svg style="width:100%;height:100%"')}</div><div style="font-size:26px;color:#7a6f69">${a.d.split('-').reverse().join('.')}</div>`), x, y, 330, 300);
-    onTap(t, () => { anim(t, 'bounce', 1200); speak(a.ch ? 'badge_name_' + a.ch : 'name_' + a.p); });
+    onTap(t, () => { anim(t, 'bounce', 1200); speak(a.p === 'bild' ? 'bild_name' : a.ch ? 'badge_name_' + a.ch : 'name_' + a.p); });
   });
   if (page > 0) { const l = put(E('div', 'tile emo', '◀'), 1360, 30, 100, 130); l.style.fontSize = '60px'; onTap(l, () => showAlbum(page - 1)); }
   if (page < pages - 1) { const r = put(E('div', 'tile emo', '▶'), 1480, 30, 100, 130); r.style.fontSize = '60px'; onTap(r, () => showAlbum(page + 1)); }
@@ -1891,9 +2364,11 @@ function showAlbum(page = 0) {
 let mediaStream = null, recNow = null;
 const VGROUPS = [
   ['Bruno: Begrüßung, Bauen & Ende', /^(hallo_bagger|tap_bagger|heute_|st_\d|done_|ende_bagger|schlaf_bagger|album|name_)/],
-  ['Feuerwehr Fiete', /(feuerwehr|loeschen|leiter|ausruestung|^aus_)/],
-  ['Polizei Paula', /(polizei|ampel|suchbild|^such_|schatten)/],
-  ['Hubschrauber Hanna', /(heli|landen|teddy|koffer|^kof_)/],
+  ['Feuerwehr Flo', /(feuerwehr|loeschen|leiter|ausruestung|^aus_|werfen|wasserbomben|schlauch)/],
+  ['Polizei Paula', /(polizei|ampel|suchbild|^such_|schatten|fahren|^nach|spur_hint)/],
+  ['Hubschrauber Hanna', /(heli|landen|teddy|koffer|^kof_|pakete|paket_|flug)/],
+  ['Ausmalen & Farbnamen', /^(malen|col_|intro_malen|bild_name)/],
+  ['Steine stupsen', /stupsen/],
   ['Alle Figuren', /^(ein_\d|alle_schlafen|andere_wach)$/],
   ['Lob & Hilfe', /^(lob\d|hint)$/],
   ['Ausgraben', /^(intro_graben|graben|found_)/],
