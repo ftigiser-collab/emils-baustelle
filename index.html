@@ -47,12 +47,13 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overflow:clip;position
 @keyframes shake{0%,100%{translate:0}20%{translate:-16px}40%{translate:14px}60%{translate:-10px}80%{translate:6px}}
 .popin{animation:popin .7s cubic-bezier(.3,1.5,.5,1)}
 @keyframes popin{from{opacity:0;scale:.9;translate:0 30px}to{opacity:1;scale:1;translate:0 0}}
-.bubble{z-index:30;display:flex;align-items:center;justify-content:center;gap:20px;background:#fff;border:6px solid #3b2f2a;border-radius:40px;box-shadow:0 8px 0 rgba(0,0,0,.15);padding:10px 26px}
+.bubble{z-index:30;display:flex;align-items:center;justify-content:center;gap:14px;background:#fff;border:5px solid #3b2f2a;border-radius:32px;box-shadow:0 6px 0 rgba(0,0,0,.15);padding:6px 18px;overflow:hidden}
+.bubble > *{zoom:.72}
 .bubble .pic{position:relative;display:flex;align-items:center;justify-content:center;flex:none}
 .bubble .pic svg{width:100%;height:100%;overflow:visible}
 .bubble .arr{font-size:64px;font-weight:900;color:#3b2f2a;line-height:1}
 .bubble .big{font-size:96px}
-.rep{z-index:30;border-radius:50%;background:#fff;border:6px solid #3b2f2a;font-size:52px;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.rep{z-index:30;border-radius:50%;background:#fff;border:5px solid #3b2f2a;font-size:42px;box-shadow:0 6px 0 rgba(0,0,0,.15)}
 .hold{z-index:35;border-radius:50%;background:rgba(255,255,255,.45);border:4px solid rgba(59,47,42,.35);display:flex;align-items:center;justify-content:center;font-size:40px;color:rgba(59,47,42,.6);overflow:hidden}
 .hold .fill{position:absolute;inset:0;border-radius:50%;background:rgba(59,47,42,.35);scale:0;transition:scale .2s}
 .hold.holding .fill{scale:1;transition:scale var(--ms,1.5s) linear}
@@ -849,8 +850,8 @@ function frame(o = {}) {
   if (o.home !== false && S.inSession) addHome();
   if (o.cones !== false) addCones();
   if (o.bubble !== false) {
-    S.bubble = put(E('div', 'bubble'), 470, 14, 660, 184); onTap(S.bubble, repeat);
-    const r = put(E('div', 'rep emo', '🔊'), 1478, 24, 100, 100); onTap(r, repeat);
+    S.bubble = put(E('div', 'bubble'), 560, 12, 480, 136); onTap(S.bubble, repeat);
+    const r = put(E('div', 'rep emo', '🔊'), 1500, 22, 80, 80); onTap(r, repeat);
   }
 }
 
@@ -1411,7 +1412,7 @@ async function gLoeschen(ctx, n) {
 const LADH = [190, 320, 470];
 const LECFG = [null, { idx: [0, 2], need: 2, exact: 0 }, { idx: [0, 1, 2], need: 2, exact: 0 }, { idx: [0, 1, 2], need: -1, exact: 1 }];
 async function gLeiter(ctx, n) {
-  const TX = 1180;
+  const TX = 1300;
   for (let t = 0; t < n; t++) {
     if (t > 0 && ctx.timeUp()) break;
     frame();
@@ -1690,7 +1691,7 @@ async function gKoffer(ctx, n) {
 /* Sätze für Feuerwehr, Polizei, Hubschrauber */
 Object.assign(PH, {
   tap_bagger: 'Hallo {name}! Ich bin Bruno, der Bagger.', schlaf_bagger: 'Der Bagger schläft jetzt und ist in der Garage.',
-  hallo_feuerwehr: 'Tatü tata! Ich bin Flo, das Feuerwehrauto. Heute haben wir wichtige Einsätze. Hilfst du mir?',
+  hallo_feuerwehr: 'Hallo! Ich bin Flo, das Feuerwehrauto. Heute haben wir wichtige Einsätze. Hilfst du mir?',
   tap_feuerwehr: 'Hallo {name}! Ich bin Flo, das Feuerwehrauto.',
   ende_feuerwehr: 'Puh, das waren tolle Einsätze. Ich fahre in die Feuerwache und schlafe. Bis bald, {name}!',
   schlaf_feuerwehr: 'Das Feuerwehrauto schläft jetzt und ist in der Feuerwache.',
@@ -2322,7 +2323,8 @@ function showStart(dir = 0) {
 function changeChar(d) {
   const i = CHAR_IDS.indexOf(S.ch); S.ch = CHAR_IDS[(i + d + CHAR_IDS.length * 4) % CHAR_IDS.length];
   SET.lastChar = S.ch; saveS(); SFX.init(); SFX.pop(); showStart(d);
-  speak(canPlay(S.ch) ? 'tap_' + S.ch : 'schlaf_' + S.ch);
+  Voice.stop(); clearTimeout(S.spT);
+  const ch = S.ch; S.spT = setTimeout(() => { if (S.screen === 'start' && S.ch === ch) speak(canPlay(ch) ? 'tap_' + ch : 'schlaf_' + ch); }, 1400);
 }
 let swp = null;
 stage.addEventListener('pointerdown', e => { if (S.screen === 'start') swp = { x: e.clientX, y: e.clientY }; });
