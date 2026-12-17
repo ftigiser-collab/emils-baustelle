@@ -42,19 +42,19 @@ Auf dem Startbildschirm wischst du zwischen den vier Figuren hin und her. Pfeile
 | Feuerwehr | Ausrüstung | Wortschatz: Helm, Leiter, Feuerlöscher, Eimer … | 3 |
 | Feuerwehr | Flo ausmalen | Farben benennen, Feinmotorik | 3 |
 | Feuerwehr | Wasserballons werfen | Werfen und Zielen, Flugbahn vorhersehen (mit Ziel-Hilfe) | 3 |
-| Feuerwehr | Schlauch legen | Vorschreib-Übung: einer Linie mit dem Finger folgen | 3 |
+| Feuerwehr | Schlauch legen | Vorschreib-Übung; ab Stufe 3 Abzweigung: zum brennenden Haus | 4 |
 | Polizei | Ampel | Warten können (Impulskontrolle): erst bei Grün losfahren | 3 |
 | Polizei | Suchbild | Genau hinsehen, Wortschatz (4 → 9 Dinge) | 3 |
 | Polizei | Schatten zuordnen | Umrisse erkennen | 3 |
 | Polizei | Paula ausmalen | Farben benennen, Feinmotorik | 3 |
-| Polizei | Zur Wache fahren | Vorschreib-Übung: einer Straße folgen | 3 |
+| Polizei | Zur Wache fahren | Vorschreib-Übung mit Fluss und Brücke; ab Stufe 3 Abzweigung: „Fahr zum blauen Haus!“ | 4 |
 | Polizei | Mach mir nach! | Abfolgen merken (Blaulicht, Hupe, Sirene) | 3 |
 | Hubschrauber | Landeplatz finden | Mengen 1–5 auf einen Blick erkennen (Würfelpunkte) | 3 |
 | Hubschrauber | Teddy verarzten | Körperteile: Kopf, Bauch, Arm, Bein → Ohr, Fuß → Nase, Hand | 3 |
 | Hubschrauber | Arztkoffer packen | Wortschatz: Pflaster, Stethoskop, Thermometer … | 3 |
 | Hubschrauber | Hanna ausmalen | Farben benennen, Feinmotorik | 3 |
 | Hubschrauber | Pakete abwerfen | Timing, Fallen beobachten | 3 |
-| Hubschrauber | Zum Krankenhaus fliegen | Vorschreib-Übung: einer Flugbahn folgen | 3 |
+| Hubschrauber | Zum Krankenhaus fliegen | Vorschreib-Übung; ab Stufe 3 Abzweigung: Krankenhaus finden | 4 |
 
 ## Didaktik
 - **Jede Aufgabe doppelt:** gesprochen und als Auftragskarte (Bild). Tippen auf die Karte oder 🔊 wiederholt den Satz.
@@ -65,6 +65,7 @@ Auf dem Startbildschirm wischst du zwischen den vier Figuren hin und her. Pfeile
 - **Bedienung:** Ziehen ODER erst das Teil antippen, dann das Ziel. Großzügige Greifzone, daneben tippen greift das nächstgelegene Teil.
 - **Nur dezente Geräusche** und dezente Blinklichter, keine Musik.
 - **Kleine Animationen:** drehende Räder, laufende Ketten, Staub beim Fahren, Wind unter dem Hubschrauber, Wasserstrahl, Rauch, müde Augen beim Schlafengehen.
+- **Nachfahr-Spiele:** jedes Mal ein neuer, zufälliger Weg (mal von links, mal von rechts), unterwegs Sterne, Tropfen oder Ballons zum Sammeln und Mitzählen, ab Stufe 3 eine Abzweigung mit Entscheidung, Stufe 4 länger und enger.
 - **Ausgemalte Bilder** landen in der Sammlung (die letzten 24).
 
 ## Elternbereich

@@ -140,6 +140,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overflow:clip;position
 .nbtn.lit{filter:brightness(1.35) drop-shadow(0 0 26px #fff)}
 .flash .bl{animation:flashb .22s steps(2) infinite!important;filter:drop-shadow(0 0 10px #2196f3)}
 @keyframes flashb{0%{opacity:.15}50%{opacity:1}}
+.bobbing{animation:bob2 1.2s ease-in-out infinite}
+@keyframes bob2{50%{translate:0 -10px}}
 /* Elternbereich */
 #parent{display:none;position:fixed;inset:0;z-index:1000;background:#f4f1ee;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text;font-size:16px;color:#2b2522}
 #parent.open{display:block}
@@ -229,13 +231,13 @@ const GAME_META = {
   stupsen:         { ch: 'bagger', t: 'Steine runterstupsen', n: 3, max: 3, veh: 'kipper', age: 2, d: 'Ursache–Wirkung, Fallen beobachten, Mitzählen' },
   malen_feuerwehr: { ch: 'feuerwehr', t: 'Flo ausmalen', n: 1, max: 3, veh: 'feuerwehr', age: 2, d: 'Farben benennen, Feinmotorik' },
   wasserbomben:    { ch: 'feuerwehr', t: 'Wasserballons werfen', n: 2, max: 3, veh: 'feuerwehr', age: 2, d: 'Werfen und Zielen, Flugbahn vorhersehen' },
-  schlauch:        { ch: 'feuerwehr', t: 'Schlauch legen (nachfahren)', n: 3, max: 3, veh: 'feuerwehr', age: 2, d: 'Vorschreib-Übung: einer Linie mit dem Finger folgen' },
+  schlauch:        { ch: 'feuerwehr', t: 'Schlauch legen (nachfahren)', n: 3, max: 4, veh: 'feuerwehr', age: 2, d: 'Vorschreib-Übung: einer Linie mit dem Finger folgen' },
   malen_polizei:   { ch: 'polizei', t: 'Paula ausmalen', n: 1, max: 3, veh: 'polizei', age: 2, d: 'Farben benennen, Feinmotorik' },
-  fahren:          { ch: 'polizei', t: 'Zur Wache fahren (nachfahren)', n: 3, max: 3, veh: 'polizei', age: 2, d: 'Vorschreib-Übung: einer Straße mit dem Finger folgen' },
+  fahren:          { ch: 'polizei', t: 'Zur Wache fahren (nachfahren)', n: 3, max: 4, veh: 'polizei', age: 2, d: 'Vorschreib-Übung: einer Straße mit dem Finger folgen' },
   nachmachen:      { ch: 'polizei', t: 'Mach mir nach! (Blaulicht, Hupe, Sirene)', n: 4, max: 3, veh: 'polizei', age: 2, d: 'Abfolgen merken und nachmachen' },
   malen_heli:      { ch: 'heli', t: 'Hanna ausmalen', n: 1, max: 3, veh: 'heli', age: 2, d: 'Farben benennen, Feinmotorik' },
   pakete:          { ch: 'heli', t: 'Pakete abwerfen', n: 4, max: 3, veh: 'heli', age: 2, d: 'Timing, Fallen beobachten, Ursache–Wirkung' },
-  flug:            { ch: 'heli', t: 'Zum Krankenhaus fliegen (nachfahren)', n: 3, max: 3, veh: 'heli', age: 2, d: 'Vorschreib-Übung: einer Flugbahn mit dem Finger folgen' },
+  flug:            { ch: 'heli', t: 'Zum Krankenhaus fliegen (nachfahren)', n: 3, max: 4, veh: 'heli', age: 2, d: 'Vorschreib-Übung: einer Flugbahn mit dem Finger folgen' },
 };
 const GAME_IDS = Object.keys(GAME_META);
 
@@ -2019,76 +2021,216 @@ async function gPakete(ctx, n) {
 }
 
 /* E) Nachfahren: Schlauch legen, zur Wache fahren, zum Krankenhaus fliegen (Vorschreib-Übung) */
-const TPATH = { 1: 'M 230 560 C 600 500, 1000 640, 1370 560', 2: 'M 230 640 C 520 200, 1000 880, 1370 420', 3: 'M 210 620 Q 360 300 510 450 T 810 450 T 1110 450 T 1400 420' };
 function hydrantSvg() { return `<svg viewBox="0 0 80 120"><rect x="18" y="30" width="44" height="80" rx="10" fill="#e53935" ${sw(5)}/><rect x="6" y="54" width="68" height="18" rx="6" fill="#c62828" ${sw(4)}/><path d="M18 34 Q40 6 62 34Z" fill="#e53935" ${sw(4)}/><rect x="10" y="108" width="60" height="10" rx="4" fill="#9e9e9e" ${sw(3)}/></svg>`; }
 function hospitalSvg() { return `<svg viewBox="0 0 260 260"><rect x="20" y="60" width="220" height="190" fill="#eceff1" ${sw(6)}/>${[0, 1, 2].map(r => [0, 1, 2].map(c => `<rect x="${44 + c * 66}" y="${120 + r * 42}" width="42" height="28" fill="#cdeeff" ${sw(3)}/>`).join('')).join('')}<rect x="60" y="34" width="140" height="30" rx="6" fill="#fff" ${sw(4)}/><text x="130" y="57" font-size="24" font-weight="900" text-anchor="middle" fill="#e53935" font-family="system-ui,sans-serif">H</text><rect x="110" y="200" width="40" height="50" fill="#90a4ae" ${sw(4)}/></svg>`; }
+/* Weg aus Wegpunkten (Catmull-Rom → Bézier), optional mit gedachten Nachbarpunkten für glatte Übergänge */
+function splineD(p, pre, post) {
+  const P = [pre || p[0], ...p, post || p[p.length - 1]];
+  let d = `M ${p[0][0].toFixed(0)} ${p[0][1].toFixed(0)}`;
+  for (let i = 1; i < P.length - 2; i++) {
+    const p0 = P[i - 1], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2];
+    d += ` C ${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(0)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(0)}, ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(0)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(0)}, ${p2[0].toFixed(0)} ${p2[1].toFixed(0)}`;
+  }
+  return d;
+}
+/* Stufen: 1 sanfter Bogen · 2 mehr Kurven · 3 Abzweigung (zuhören/hinschauen) · 4 lange, kurvige Abzweigung, enger */
+const TRCFG = [null, { wp: 3, amp: 110, tol: 125, coll: 2, fork: 0 }, { wp: 5, amp: 210, tol: 110, coll: 3, fork: 0 }, { wp: 3, amp: 150, tol: 100, coll: 3, fork: 1 }, { wp: 5, amp: 220, tol: 85, coll: 4, fork: 1 }];
+function makeRoute(c, y0, y1, spread) {
+  const flip = Math.random() < .5, X0 = 210, X1 = 1390, ym = (y0 + y1) / 2;
+  const xEnd = c.fork ? 860 : X1, main = [];
+  let sgn = Math.random() < .5 ? 1 : -1;
+  for (let i = 0; i < c.wp; i++) {
+    const x = X0 + (xEnd - X0) * i / (c.wp - 1);
+    let y = i === 0 ? rnd(y0 + 40, y1 - 40) : ym + sgn * c.amp * (.6 + Math.random() * .4);
+    if (c.fork && i === c.wp - 1) y = ym + rnd(-40, 40);
+    main.push([x, Math.max(y0, Math.min(y1, y))]); sgn = -sgn;
+  }
+  const F = main[main.length - 1], pre = main[main.length - 2];
+  const fl = q => flip ? [1600 - q[0], q[1]] : q;
+  if (!c.fork) return { main: main.map(fl), branches: null };
+  const A = [F, [F[0] + 230, y0 + rnd(10, 50)], [X1, y0 + rnd(0, 40)]];
+  const bx = spread ? X1 - 400 : X1;
+  const B = [F, [(F[0] + bx) / 2 + 40, y1 - rnd(10, 50)], [bx, y1 - rnd(0, 40)]];
+  return { main: main.map(fl), branches: [A.map(fl), B.map(fl)], pre: fl(pre), post: fl([(A[1][0] + B[1][0]) / 2, (A[1][1] + B[1][1]) / 2]) };
+}
+function houseSvg(col, fire) {
+  return `<svg viewBox="0 0 200 190"><rect x="30" y="80" width="140" height="100" fill="${col}" ${sw(5)}/><polygon points="20,84 100,22 180,84" fill="#8d3b2f" ${sw(5)}/><rect x="86" y="120" width="30" height="60" fill="#795548" ${sw(4)}/><rect x="46" y="102" width="30" height="26" fill="#cdeeff" ${sw(3)}/><rect x="126" y="102" width="30" height="26" fill="#cdeeff" ${sw(3)}/>${fire ? '<text x="100" y="70" font-size="70" text-anchor="middle" font-family="Noto Color Emoji,Apple Color Emoji,sans-serif">🔥</text>' : ''}</svg>`;
+}
+const HOUSE_COL = { rot: '#ef5350', blau: '#42a5f5', gelb: '#ffee58', gruen: '#66bb6a' };
 async function traceGame(ctx, n, o) {
   for (let t = 0; t < n; t++) {
     if (t > 0 && ctx.timeUp()) break;
-    frame();
-    const L = ctx.level(), tol = [0, 125, 105, 85][L];
-    const d = o.dy ? TPATH[L].replace(/(\d+(\.\d+)?) (\d+(\.\d+)?)/g, (m, a, _, b) => a + ' ' + (+b + o.dy)) : TPATH[L];
-    const sc = svgBox(`<svg viewBox="0 0 1600 900">${o.guide(d)}<path class="prog" d="${d}" fill="none" stroke="${o.color}" stroke-width="${o.pw}" stroke-linecap="round"/>${o.prog2 ? `<path class="prog2" d="${d}" fill="none" stroke="${o.prog2}" stroke-width="${o.pw * .45}" stroke-linecap="round"/>` : ''}<path class="guide" d="${d}" fill="none" stroke="none"/></svg>`, 0, 0, 1600, 900);
+    frame(); o.init && o.init();
+    const L = ctx.level(), c = TRCFG[L], tol = c.tol;
+    const R = makeRoute(c, o.y0, o.y1, o.spread);
+    const dMain = splineD(R.main, null, R.post);
+    const dBr = R.branches ? R.branches.map(b => splineD(b, R.pre, null)) : [];
+    const all = [dMain, ...dBr];
+    // Landschaft hinter dem Weg
+    const back = o.back ? o.back(R) : '';
+    const strokes = d => `<path class="prog" d="${d}" fill="none" stroke="${o.color}" stroke-width="${o.pw}" stroke-linecap="round"/>${o.prog2 ? `<path class="prog2" d="${d}" fill="none" stroke="${o.prog2}" stroke-width="${o.pw * .45}" stroke-linecap="round"/>` : ''}`;
+    const sc = svgBox(`<svg viewBox="-600 0 2800 900">${back}${all.map(o.guide).join('')}${all.map(d => `<g class="pg">${strokes(d)}</g>`).join('')}${all.map(d => `<path class="guide" d="${d}" fill="none" stroke="none"/>`).join('')}</svg>`, -600, 0, 2800, 900);
     sc.style.zIndex = 2; sc.style.pointerEvents = 'none';
-    const gp = sc.querySelector('.guide'), LT = gp.getTotalLength(), N = 180, pts = [];
-    for (let i = 0; i < N; i++) { const q = gp.getPointAtLength(LT * i / (N - 1)); pts.push([q.x, q.y]); }
-    const progs = [...sc.querySelectorAll('.prog,.prog2')]; progs.forEach(p => { p.style.strokeDasharray = LT; p.style.strokeDashoffset = LT; });
-    o.decor && o.decor(pts);
+    // Wege abtasten
+    const gps = [...sc.querySelectorAll('.guide')], groups = [...sc.querySelectorAll('.pg')];
+    const sample = g => { const LT = g.getTotalLength(), N = Math.max(40, Math.round(LT / 12)), a = []; for (let i = 0; i < N; i++) { const q = g.getPointAtLength(LT * i / (N - 1)); a.push([q.x, q.y]); } return { a, LT }; };
+    const S0 = sample(gps[0]), SB = gps.slice(1).map(sample), nM = S0.a.length;
+    o.over && o.over(R, S0.a);
+    S._trace = null;
+    const seqs = SB.length ? SB.map(b => S0.a.concat(b.a.slice(1))) : [S0.a];
+    groups.forEach((g, i) => { const LT = i === 0 ? S0.LT : SB[i - 1].LT; g.querySelectorAll('path').forEach(p => { p.style.strokeDasharray = LT; p.style.strokeDashoffset = LT; }); g._LT = LT; });
+    const setProg = (idx, br) => {
+      const pm = Math.min(1, idx / (nM - 1)); groups[0].querySelectorAll('path').forEach(p => p.style.strokeDashoffset = groups[0]._LT * (1 - pm));
+      SB.forEach((b, i) => { const f = br === i ? Math.max(0, (idx - nM + 1) / (b.a.length - 1)) : 0; groups[i + 1].querySelectorAll('path').forEach(p => p.style.strokeDashoffset = groups[i + 1]._LT * (1 - f)); });
+    };
+    // Ziel(e)
+    const target = SB.length ? rnd(0, 1) : 0;
+    S._trace = { seqs, target };
+    const ends = seqs.map(s => s[s.length - 1]);
+    const dests = o.decor(R, ends, target, seqs[0][0]);
+    // Sammelsachen auf dem Weg
+    const coll = [];
+    const putColl = (arr, i) => { const [x, y] = arr[i]; const it = emoBox(o.item, x - 34, y - 34, 68); it.style.zIndex = 9; it.style.pointerEvents = 'none'; it.classList.add('bobbing'); it._p = [x, y]; coll.push(it); };
+    const nMain = SB.length ? c.coll - 1 : c.coll;
+    for (let k = 0; k < nMain; k++) putColl(S0.a, Math.round(nM * (k + 1) / (nMain + 1)));
+    if (SB.length) SB.forEach(b => putColl(b.a, Math.round(b.a.length * .55)));
+    let got = 0;
+    // Mover
     const mv = o.mover(); mv.style.zIndex = 12; mv.style.pointerEvents = 'none';
-    const place = i => { const [x, y] = pts[i], [x2, y2] = pts[Math.min(N - 1, i + 3)], [x1, y1] = pts[Math.max(0, i - 3)]; let a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI; if (o.tilt) a = Math.max(-o.tilt, Math.min(o.tilt, a)); mv.style.left = x - mv._w / 2 + 'px'; mv.style.top = y - mv._h * (o.anchor || .5) + 'px'; mv.style.transform = o.rotate === false ? '' : `rotate(${a}deg)`; progs.forEach(p => p.style.strokeDashoffset = LT * (1 - i / (N - 1))); };
-    let prog = 0; place(0);
-    setTask(o.key, o.pic);
-    const layer = put(E('div'), 0, 200, 1600, 700); layer.style.zIndex = 15; layer.style.touchAction = 'none';
-    let tracking = false, lost = 0, last = Date.now(), done = false, lastHint = 0;
+    let branch = SB.length ? null : 0, prog = 0;
+    const cur = () => seqs[branch === null ? 0 : branch];
+    const place = i => { const s = cur(), [x, y] = s[i], [x2, y2] = s[Math.min(s.length - 1, i + 3)], [x1, y1] = s[Math.max(0, i - 3)]; let a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI; const flipX = Math.abs(a) > 90; if (flipX) a += a > 0 ? -180 : 180; if (o.tilt) a = Math.max(-o.tilt, Math.min(o.tilt, a)); mv.style.left = x - mv._w / 2 + 'px'; mv.style.top = y - mv._h * (o.anchor || .5) + 'px'; mv.style.transform = o.rotate === false ? '' : `rotate(${a}deg)${flipX ? ' scaleX(-1)' : ''}`; setProg(i, branch); };
+    place(0);
+    const key = SB.length ? o.forkKey(target) : o.key;
+    setTask(key, o.pic(SB.length, target));
+    const layer = put(E('div'), -600, 170, 2800, 730); layer.style.zIndex = 15; layer.style.touchAction = 'none';
+    let tracking = false, lost = 0, errors = 0, last = Date.now(), done = false, lastHint = 0, busy = false;
     const p = G(new Promise(res => {
       const lp = e => { const sr = stage.getBoundingClientRect(); return [(e.clientX - sr.left) / S.scale, (e.clientY - sr.top) / S.scale]; };
-      layer.addEventListener('pointerdown', e => { e.preventDefault(); const [x, y] = lp(e); if (Math.hypot(x - pts[prog][0], y - pts[prog][1]) < tol + 60) { tracking = true; mv.classList.add('driving'); try { layer.setPointerCapture(e.pointerId); } catch (z) {} } else if (Date.now() - lastHint > 2500) { lastHint = Date.now(); demoTap(mv); } });
+      const near = (s, x, y, from) => { let bi = from, bd = 1e9; for (let i = from; i < Math.min(s.length, from + 28); i++) { const dd = Math.hypot(x - s[i][0], y - s[i][1]); if (dd < bd) { bd = dd; bi = i; } } return [bi, bd]; };
+      layer.addEventListener('pointerdown', e => { e.preventDefault(); if (busy || done) return; const [x, y] = lp(e), s = cur(); if (Math.hypot(x - s[prog][0], y - s[prog][1]) < tol + 60) { tracking = true; mv.classList.add('driving'); try { layer.setPointerCapture(e.pointerId); } catch (z) {} } else if (Date.now() - lastHint > 2500) { lastHint = Date.now(); demoTap(mv); } });
       layer.addEventListener('pointermove', e => {
-        if (!tracking || done) return; const [x, y] = lp(e); last = Date.now();
-        let bi = prog, bd = 1e9; for (let i = prog; i < Math.min(N, prog + 28); i++) { const dd = Math.hypot(x - pts[i][0], y - pts[i][1]); if (dd < bd) { bd = dd; bi = i; } }
-        if (bd < tol) { if (bi > prog) { if (Math.floor(bi / 18) > Math.floor(prog / 18)) SFX.tone(500 + bi * 3, .06, 'sine', .06); prog = bi; place(prog); o.fx && o.fx(pts[prog]); } if (prog >= N - 3) { done = true; tracking = false; mv.classList.remove('driving'); setTimeout(res, 100); } }
-        else if (bd > tol * 1.7) { tracking = false; mv.classList.remove('driving'); lost++; anim(mv, 'shake', 450); if (Date.now() - lastHint > 2500) { lastHint = Date.now(); speak('spur_hint'); } }
+        if (!tracking || done || busy) return; const [x, y] = lp(e); last = Date.now();
+        let bi, bd;
+        if (branch === null && prog >= nM - 6) {
+          const r = seqs.map(s => near(s, x, y, prog)); const k = r[0][1] <= r[1][1] ? 0 : 1; [bi, bd] = r[k];
+          if (bi > nM + 3 && bd < tol) branch = k;
+        } else [bi, bd] = near(cur(), x, y, prog);
+        if (bd < tol) {
+          if (bi > prog) {
+            if (Math.floor(bi / 18) > Math.floor(prog / 18)) SFX.tone(500 + bi * 2, .06, 'sine', .05);
+            prog = bi; place(prog); o.fx && o.fx(cur()[prog]);
+            const [mx, my] = cur()[prog];
+            for (const it of coll) if (!it._got && Math.hypot(it._p[0] - mx, it._p[1] - my) < 60) { it._got = true; got++; SFX.count(got); speak('n' + got); it.classList.remove('bobbing'); it.animate([{ scale: 1, opacity: 1 }, { scale: 1.8, opacity: 0, translate: '0 -40px' }], { duration: 450, fill: 'forwards' }); }
+          }
+          if (prog >= cur().length - 3) {
+            tracking = false; mv.classList.remove('driving');
+            if (branch === null || branch === target) { done = true; setTimeout(res, 100); return; }
+            // falsche Abzweigung: freundlich zurück zur Gabelung
+            busy = true; errors++; anim(dests[branch], 'shake', 500); SFX.soft();
+            (async () => {
+              try {
+                await say('weg_anders');
+                branch = null; prog = Math.max(0, nM - 4); place(prog);
+                if (errors >= 2) { glow(dests[target]); demo(target); } else speak(key);
+              } catch (er) { if (er !== ABORT) console.error(er); }
+              busy = false;
+            })();
+          }
+        } else if (bd > tol * 1.7) { tracking = false; mv.classList.remove('driving'); lost++; anim(mv, 'shake', 450); if (Date.now() - lastHint > 2500) { lastHint = Date.now(); speak('spur_hint'); } }
       });
       const up = () => { tracking = false; mv.classList.remove('driving'); }; layer.addEventListener('pointerup', up); layer.addEventListener('pointercancel', up);
     }));
-    const demo = () => { const h = handNode(pts[prog][0], pts[prog][1]); const kf = []; for (let i = prog; i < Math.min(N, prog + 70); i += 6) kf.push({ transform: `translate(${pts[i][0] - pts[prog][0]}px,${pts[i][1] - pts[prog][1]}px)` }); animDone(h.animate(kf, { duration: FAST ? 50 : 2200, easing: 'ease-in-out' })).then(() => h.remove()); };
-    if (isFirst(t, ctx.id)) wait(2200).then(() => { if (!prog) demo(); }).catch(() => {});
-    (async () => { while (!done) { await wait(1000); if (!done && Date.now() - last > 9000) { last = Date.now(); speak(o.key); demo(); } } })().catch(() => {});
-    await p; layer.remove();
-    await o.done(pts, mv);
-    await praise(); ctx.report(lost >= 3 ? 1 : 0); await wait(400);
+    const demo = (br = target) => { const s = seqs[br === null ? 0 : br] || seqs[0]; const st = s[prog]; const h = handNode(st[0], st[1]); const kf = []; for (let i = prog; i < Math.min(s.length, prog + 80); i += 6) kf.push({ transform: `translate(${s[i][0] - st[0]}px,${s[i][1] - st[1]}px)` }); animDone(h.animate(kf, { duration: FAST ? 50 : 2400, easing: 'ease-in-out' })).then(() => h.remove()); };
+    if (isFirst(t, ctx.id)) wait(2200).then(() => { if (!prog) demo(target); }).catch(() => {});
+    (async () => { while (!done) { await wait(1000); if (!done && !busy && Date.now() - last > 9000) { last = Date.now(); speak(key); demo(branch === null && prog >= nM - 6 ? target : branch); } } })().catch(() => {});
+    await p; layer.remove(); glow(dests[target], false);
+    await o.done(cur(), mv, dests[target]);
+    if (got) await say(o.itemKey + Math.min(5, got));
+    await praise(); ctx.report(errors + (lost >= 3 ? 1 : 0)); await wait(400);
   }
 }
+/* Deko abseits des Weges */
+function scatterDecor(R, items, cnt, y0, y1) {
+  const paths = [R.main, ...(R.branches || [])].flat();
+  let h = '', tries = 0, placed = 0;
+  while (placed < cnt && tries++ < 200) {
+    const x = rnd(40, 1560), y = rnd(y0, y1);
+    if (y < 175 && x > 520 && x < 1080) continue;
+    if (paths.some(q => Math.hypot(q[0] - x, q[1] - y) < 150)) continue;
+    const ch = pick(items), s = rnd(60, 95);
+    h += `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" font-family="Noto Color Emoji,Apple Color Emoji,sans-serif">${ch}</text>`; placed++;
+  }
+  return h;
+}
+function riverAcross(R) {
+  // Fluss quer über den Weg, dazu eine Brücke an der Kreuzung
+  const pts = R.main, k = Math.floor(pts.length / 2), a = pts[k - 1] || pts[0], b = pts[k];
+  const rx = (a[0] + b[0]) / 2;
+  let w = ''; for (let y = 200; y < 900; y += 70) w += `<path d="M${rx - 20} ${y} q10 -10 20 0 q10 10 20 0" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/>`;
+  return `<rect x="${rx - 55}" y="180" width="110" height="720" fill="#4fc3f7"/>${w}`;
+}
 const gSchlauch = (ctx, n) => traceGame(ctx, n, {
-  key: 'schlauch', color: '#8e1d1d', pw: 26, prog2: '#e53935',
+  key: 'schlauch', forkKey: () => 'schlauch_feuer', color: '#8e1d1d', pw: 26, prog2: '#e53935', y0: 300, y1: 820,
+  item: '💧', itemKey: 'ges_tropfen_',
+  back: R => scatterDecor(R, ['🌳', '🪨', '🌼', '🌲'], 6, 280, 860),
   guide: d => `<path d="${d}" fill="none" stroke="#fff" stroke-width="64" stroke-linecap="round" opacity=".45"/><path d="${d}" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="3 22" stroke-linecap="round"/>`,
-  pic: pic(hydrantSvg(), 60, 90) + ARR + pic(vehSvg('feuerwehr'), 160, 98),
-  decor: pts => { svgBox(hydrantSvg(), pts[0][0] - 50, pts[0][1] - 130, 100, 150).style.zIndex = 3; const tr = vehOn(vehNode('feuerwehr', pts[pts.length - 1][0] - 40, pts[pts.length - 1][1] + 60, 300), 'feuerwehr'); tr.style.zIndex = 3; },
+  pic: (fork) => pic(hydrantSvg(), 60, 90) + ARR + (fork ? '<div class="emo big">🔥</div>' + '<div class="emo big">🏠</div>' : pic(vehSvg('feuerwehr'), 160, 98)),
+  decor: (R, ends, target, start) => {
+    svgBox(hydrantSvg(), start[0] - 50, start[1] - 130, 100, 150).style.zIndex = 3;
+    if (ends.length === 1) { const e = ends[0], tr = vehNode('feuerwehr', e[0] - (e[0] > 800 ? 40 : 260), e[1] + 60, 300); tr.style.zIndex = 3; return [tr]; }
+    return ends.map((e, i) => { const h = svgBox(houseSvg('#ffcc80', i === target), e[0] - 90, e[1] - 150, 180, 171); h.style.zIndex = 3; return h; });
+  },
   mover: () => { const m = svgBox(`<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="#ffc107" ${sw(5)}/><circle cx="30" cy="30" r="10" fill="#8d6e63" ${sw(3)}/></svg>`, 0, 0, 70, 70); m._w = 70; m._h = 70; return m; },
   rotate: false,
-  done: async (pts, mv) => {
-    const sc = stage.querySelector('.prog2'); if (sc) { sc.setAttribute('stroke', '#4fc3f7'); sc.style.strokeDasharray = '18 18'; sc.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: -144 }], { duration: 600, iterations: 3 }); }
+  done: async (s, mv, dest) => {
+    stage.querySelectorAll('.prog2').forEach(sc => { sc.setAttribute('stroke', '#4fc3f7'); sc.style.strokeDasharray = '18 18'; sc.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: -144 }], { duration: 600, iterations: 3 }); });
     SFX.noise(.6, .05, 1500); await wait(900);
-    const e = pts[pts.length - 1]; jet([e[0] + 140, e[1] - 30], { cx: e[0] + 60, cy: 220 }); await say('schlauch_ok');
+    const r = lrect(dest), e = s[s.length - 1];
+    if (dest.querySelector('text')) { jet([e[0], e[1]], { cx: r.cx, cy: r.y + 30 }); await wait(400); const t = dest.querySelector('text'); t && t.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, fill: 'forwards' }); puff(r.cx, r.y + 20, 1.5, 'smoke', 0); }
+    else jet([r.x + r.w * .62, r.y + r.h * .2], { cx: r.cx + (e[0] > 800 ? -200 : 200), cy: 220 });
+    await say('schlauch_ok');
   }
 });
-const gFahren = (ctx, n) => traceGame(ctx, n, {
-  key: 'fahren', color: '#90caf9', pw: 14,
-  guide: d => `<path d="${d}" fill="none" stroke="#616161" stroke-width="96" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="26 22"/>`,
-  pic: pic(vehSvg('polizei'), 140, 84) + ARR + pic(garageSvg('polizei'), 120, 96),
-  decor: pts => { const e = pts[pts.length - 1]; svgBox(garageSvg('polizei'), e[0] - 70, e[1] - 200, 260, 208).style.zIndex = 1; },
-  mover: () => { const m = vehOn(svgBox(vehSvg('polizei'), 0, 0, 170, 101, 'veh'), 'polizei'); m._w = 170; m._h = 101; return m; },
-  anchor: .62,
-  done: async (pts, mv) => { SFX.siren(); mv.classList.add('flash'); await wait(800); SFX.horn(); await say('fahren_ok'); }
-});
+const gFahren = (ctx, n) => {
+  let col = null;
+  return traceGame(ctx, n, {
+    key: 'fahren', color: '#90caf9', pw: 14, y0: 300, y1: 830, anchor: .62,
+    item: '⭐', itemKey: 'ges_stern_',
+    forkKey: () => 'fahren_haus_' + col.t,
+    back: R => (Math.random() < .6 ? riverAcross(R) : '') + scatterDecor(R, ['🌳', '🌲', '🏡', '🌷', '🚧'], 7, 280, 870),
+    guide: d => `<path d="${d}" fill="none" stroke="#616161" stroke-width="96" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="26 22"/>`,
+    pic: (fork, target) => pic(vehSvg('polizei'), 130, 78) + ARR + (fork ? pic(houseSvg(HOUSE_COL[col.t]), 100, 95) : pic(garageSvg('polizei'), 110, 88)),
+    decor: (R, ends, target) => {
+      if (ends.length === 1) { const e = ends[0]; const g = svgBox(garageSvg('polizei'), e[0] - 130, e[1] - 200, 260, 208); g.style.zIndex = 3; return [g]; }
+      return ends.map((e, i) => { const k = i === target ? col.t : col.o; const h = svgBox(houseSvg(HOUSE_COL[k]), e[0] - 90, e[1] - 160, 180, 171); h.style.zIndex = 3; return h; });
+    },
+    init: () => { const cs = shuffle(Object.keys(HOUSE_COL)); col = { t: cs[0], o: cs[1] }; },
+    mover: () => { const m = vehOn(svgBox(vehSvg('polizei'), 0, 0, 170, 101, 'veh'), 'polizei'); m._w = 170; m._h = 101; return m; },
+    over: (R, sa) => {
+      // Brücke über den Fluss: Geländer genau an der Kreuzung, schräg zur Straße
+      const riv = stage.querySelector('rect[fill="#4fc3f7"]'); if (!riv) return;
+      const rx = +riv.getAttribute('x') + 55; let bi = 0; sa.forEach((q, i) => { if (Math.abs(q[0] - rx) < Math.abs(sa[bi][0] - rx)) bi = i; });
+      const [x, y] = sa[bi], q1 = sa[Math.max(0, bi - 3)], q2 = sa[Math.min(sa.length - 1, bi + 3)], ang = Math.atan2(q2[1] - q1[1], q2[0] - q1[0]) * 180 / Math.PI;
+      const sv = svgBox(`<svg viewBox="0 0 170 140"><rect x="5" y="6" width="160" height="13" rx="5" fill="#8d6e63" ${sw(3)}/><rect x="5" y="121" width="160" height="13" rx="5" fill="#8d6e63" ${sw(3)}/></svg>`, x - 85, y - 70, 170, 140);
+      sv.style.zIndex = 3; sv.style.pointerEvents = 'none'; sv.style.transform = `rotate(${ang}deg)`;
+    },
+    done: async (s, mv, dest) => { SFX.siren(); mv.classList.add('flash'); anim(dest, 'happy', 900); await wait(800); SFX.horn(); await say('fahren_ok'); }
+  });
+};
 const gFlug = (ctx, n) => traceGame(ctx, n, {
-  key: 'flug', color: '#ffffff', pw: 12, dy: -150, tilt: 22,
+  key: 'flug', forkKey: () => 'flug_wahl', color: '#ffffff', pw: 12, y0: 230, y1: 540, tilt: 22, spread: true,
+  item: '🎈', itemKey: 'ges_ballon_',
+  back: R => scatterDecor(R, ['☁️', '☁️', '🐦', '☁️'], 6, 220, 600),
   guide: d => `<path d="${d}" fill="none" stroke="#fff" stroke-width="60" stroke-linecap="round" opacity=".35"/><path d="${d}" fill="none" stroke="#fff" stroke-width="12" stroke-dasharray="2 26" stroke-linecap="round"/>`,
-  pic: pic(vehSvg('heli'), 120, 74) + ARR + pic(hospitalSvg(), 90, 90),
-  decor: pts => { const e = pts[pts.length - 1]; svgBox(hospitalSvg(), e[0] - 110, Math.max(e[1] + 40, 360), 260, 260).style.zIndex = 1; svgBox(padSvg(1), pts[0][0] - 70, pts[0][1] + 40, 140, 140).style.zIndex = 1; },
+  pic: () => pic(vehSvg('heli'), 120, 74) + ARR + pic(hospitalSvg(), 90, 90),
+  decor: (R, ends, target, start) => {
+    svgBox(padSvg(1), start[0] - 70, 620 - 120, 140, 140).style.zIndex = 1;
+    return ends.map((e, i) => { const isH = ends.length === 1 || i === target; const n = isH ? svgBox(hospitalSvg(), e[0] - 110, 620 - 260 + 20, 220, 220) : svgBox(houseSvg('#ffcc80'), e[0] - 90, 620 - 171 + 10, 180, 171); n.style.zIndex = 1; return n; });
+  },
   mover: () => { const m = vehOn(svgBox(vehSvg('heli'), 0, 0, 200, 122, 'veh'), 'heli'); m._w = 200; m._h = 122; return m; },
   fx: q => { if (Math.random() < .25) puff(q[0], q[1] + 70, .8, 'wind', 0); },
-  done: async (pts, mv) => { const e = pts[pts.length - 1]; await moveTo(mv, e[0] - 100, Math.max(e[1] + 40, 360) - 92, 700); mv.style.transform = ''; SFX.thud(); await say('flug_ok'); }
+  done: async (s, mv, dest) => { const r = lrect(dest); await drive(mv, r.cx - 100, r.y - 100, 900); mv.style.transform = ''; SFX.thud(); await say('flug_ok'); }
 });
 
 /* F) Mach mir nach! (Polizei) – Blaulicht, Hupe, Sirene */
@@ -2153,6 +2295,19 @@ Object.assign(PH, {
   for (const [id] of PAL) { const w = W[id], Wd = w[0].toUpperCase() + w.slice(1); PH['col_' + id] = Wd + '!'; PH['malen_mit_' + id] = 'Mal etwas ' + w + ' an!'; PH['malen_wo_' + id] = 'Wo ist ' + Wd + '?'; } }
 ['zwei', 'drei', 'vier'].forEach((w, i) => PH['stupsen_' + (i + 2)] = 'Stups genau ' + w + ' Steine in den Kipper!');
 
+
+Object.assign(PH, {
+  schlauch_feuer: 'Wo brennt es? Leg den Schlauch zum brennenden Haus!',
+  flug_wahl: 'Wo ist das Krankenhaus? Flieg dorthin!',
+  weg_anders: 'Hier nicht. Probier den anderen Weg!'
+});
+{ const A = { rot: 'roten', blau: 'blauen', gelb: 'gelben', gruen: 'grünen' }; for (const k in A) PH['fahren_haus_' + k] = 'Fahr zum ' + A[k] + ' Haus!'; }
+{ const Z = ['einen', 'zwei', 'drei', 'vier', 'fünf'];
+  for (let i = 1; i <= 5; i++) {
+    PH['ges_stern_' + i] = 'Du hast ' + Z[i - 1] + (i === 1 ? ' Stern' : ' Sterne') + ' gesammelt!';
+    PH['ges_tropfen_' + i] = 'Du hast ' + Z[i - 1] + ' Wassertropfen gesammelt!';
+    PH['ges_ballon_' + i] = 'Du hast ' + Z[i - 1] + (i === 1 ? ' Ballon' : ' Ballons') + ' gesammelt!';
+  } }
 const GAMES = { graben: gGraben, zaehlen: gZaehlen, farben: gFarben, gross: gGross, formen: gFormen, fahrzeug: gFahrzeug, praepos: gPraepos, reihe: gReihe, memory: gMemory,
   loeschen: gLoeschen, leiter: gLeiter, ausruestung: gAusruestung, ampel: gAmpel, suchbild: gSuchbild, schatten: gSchatten, landen: gLanden, teddy: gTeddy, koffer: gKoffer,
   malen_bagger: (c, n) => gMalen(c, n, 'bagger'), malen_feuerwehr: (c, n) => gMalen(c, n, 'feuerwehr'), malen_polizei: (c, n) => gMalen(c, n, 'polizei'), malen_heli: (c, n) => gMalen(c, n, 'heli'),
@@ -2366,9 +2521,9 @@ function showAlbum(page = 0) {
 let mediaStream = null, recNow = null;
 const VGROUPS = [
   ['Bruno: Begrüßung, Bauen & Ende', /^(hallo_bagger|tap_bagger|heute_|st_\d|done_|ende_bagger|schlaf_bagger|album|name_)/],
-  ['Feuerwehr Flo', /(feuerwehr|loeschen|leiter|ausruestung|^aus_|werfen|wasserbomben|schlauch)/],
-  ['Polizei Paula', /(polizei|ampel|suchbild|^such_|schatten|fahren|^nach|spur_hint)/],
-  ['Hubschrauber Hanna', /(heli|landen|teddy|koffer|^kof_|pakete|paket_|flug)/],
+  ['Feuerwehr Flo', /(feuerwehr|loeschen|leiter|ausruestung|^aus_|werfen|wasserbomben|schlauch|ges_tropfen)/],
+  ['Polizei Paula', /(polizei|ampel|suchbild|^such_|schatten|fahren|^nach|spur_hint|ges_stern|weg_anders)/],
+  ['Hubschrauber Hanna', /(heli|landen|teddy|koffer|^kof_|pakete|paket_|flug|ges_ballon)/],
   ['Ausmalen & Farbnamen', /^(malen|col_|intro_malen|bild_name)/],
   ['Steine stupsen', /stupsen/],
   ['Alle Figuren', /^(ein_\d|alle_schlafen|andere_wach)$/],

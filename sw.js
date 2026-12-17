@@ -1,7 +1,7 @@
 // Emils Baustelle – Service Worker
 // HTML: network-first (Updates kommen sofort an), Rest: cache-first.
 // Bei jedem Update VERSION hochzählen.
-const VERSION = 'eb-v7';
+const VERSION = 'eb-v8';
 const ASSETS = [
   './',
   './index.html',
