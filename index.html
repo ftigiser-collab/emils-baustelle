@@ -142,6 +142,12 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overflow:clip;position
 @keyframes flashb{0%{opacity:.15}50%{opacity:1}}
 .bobbing{animation:bob2 1.2s ease-in-out infinite}
 @keyframes bob2{50%{translate:0 -10px}}
+.rfield{z-index:5;transition:filter .15s}
+.rfield.on{filter:drop-shadow(0 0 20px #fff59d)}
+.rin{pointer-events:none}
+.rstars{z-index:20;display:flex;justify-content:center;gap:10px;font-size:40px;line-height:1}
+.rstars span{opacity:.22;filter:grayscale(1)}
+.rstars span.on{opacity:1;filter:none}
 /* Elternbereich */
 #parent{display:none;position:fixed;inset:0;z-index:1000;background:#f4f1ee;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text;font-size:16px;color:#2b2522}
 #parent.open{display:block}
@@ -238,6 +244,10 @@ const GAME_META = {
   malen_heli:      { ch: 'heli', t: 'Hanna ausmalen', n: 1, max: 3, veh: 'heli', age: 2, d: 'Farben benennen, Feinmotorik' },
   pakete:          { ch: 'heli', t: 'Pakete abwerfen', n: 4, max: 3, veh: 'heli', age: 2, d: 'Timing, Fallen beobachten, Ursache–Wirkung' },
   flug:            { ch: 'heli', t: 'Zum Krankenhaus fliegen (nachfahren)', n: 3, max: 4, veh: 'heli', age: 2, d: 'Vorschreib-Übung: einer Flugbahn mit dem Finger folgen' },
+  react_bagger:    { ch: 'bagger', t: 'Hamster fangen (Reaktion)', n: 2, max: 4, veh: 'bagger', age: 2, d: 'Reaktion und Aufmerksamkeit; Stufe 4 mit Nicht-Antippen (Igel)' },
+  react_feuerwehr: { ch: 'feuerwehr', t: 'Schnell löschen (Reaktion)', n: 2, max: 4, veh: 'feuerwehr', age: 2, d: 'Reaktion und Aufmerksamkeit; Stufe 4 mit Nicht-Antippen (Blumen)' },
+  react_polizei:   { ch: 'polizei', t: 'Blaulicht fangen (Reaktion)', n: 2, max: 4, veh: 'polizei', age: 2, d: 'Reaktion und Aufmerksamkeit; Stufe 4 mit Nicht-Antippen (rotes Licht)' },
+  react_heli:      { ch: 'heli', t: 'Wer winkt? (Reaktion)', n: 2, max: 4, veh: 'heli', age: 2, d: 'Reaktion und Aufmerksamkeit; Stufe 4 mit Nicht-Antippen (Katze)' },
 };
 const GAME_IDS = Object.keys(GAME_META);
 
@@ -247,7 +257,7 @@ const DEF_SET = {
   sound: true, vol: 0.5, vibrate: true, rate: 0.92, pitch: 1.08, voiceURI: '',
   games: { graben: true, zaehlen: true, farben: true, gross: true, formen: true, fahrzeug: true, praepos: false, reihe: false, memory: true,
     loeschen: true, leiter: true, ausruestung: true, ampel: true, suchbild: true, schatten: true, landen: true, teddy: true, koffer: true,
-    malen_bagger: true, stupsen: true, malen_feuerwehr: true, wasserbomben: true, schlauch: true, malen_polizei: true, fahren: true, nachmachen: true, malen_heli: true, pakete: true, flug: true },
+    malen_bagger: true, stupsen: true, malen_feuerwehr: true, wasserbomben: true, schlauch: true, malen_polizei: true, fahren: true, nachmachen: true, malen_heli: true, pakete: true, flug: true, react_bagger: true, react_feuerwehr: true, react_polizei: true, react_heli: true },
   projIdx: 0, limitOn: true, todayN: { d: '', n: 0 }, wakeAll: 0, lastChar: 'bagger'
 };
 function loadJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ? v : d; } catch (e) { return d; } }
@@ -2308,9 +2318,111 @@ Object.assign(PH, {
     PH['ges_tropfen_' + i] = 'Du hast ' + Z[i - 1] + ' Wassertropfen gesammelt!';
     PH['ges_ballon_' + i] = 'Du hast ' + Z[i - 1] + (i === 1 ? ' Ballon' : ' Ballons') + ' gesammelt!';
   } }
+/* G) Reaktion: ein Feld leuchtet auf – schnell antippen (je Figur eigenes Motiv) */
+const RCFG = [null, { f: 3, dur: 2200, nogo: 0 }, { f: 4, dur: 1700, nogo: 0 }, { f: 6, dur: 1300, nogo: 0 }, { f: 6, dur: 1100, nogo: .25 }];
+const RLAY = { 3: { s: 230, pos: [[450, 560], [800, 560], [1150, 560]] }, 4: { s: 220, pos: [[640, 400], [960, 400], [640, 700], [960, 700]] }, 6: { s: 190, pos: [[520, 400], [800, 400], [1080, 400], [520, 690], [800, 690], [1080, 690]] } };
+function domeSvg(col, on) { return `<svg viewBox="0 0 100 100">${on ? `<circle cx="50" cy="56" r="48" fill="${col}" opacity=".35"/>` : ''}<path d="M18 74 Q18 22 50 22 Q82 22 82 74Z" fill="${on ? col : '#5c6b7a'}" ${sw(6)}/>${on ? '<ellipse cx="38" cy="42" rx="8" ry="13" fill="#fff" opacity=".7"/>' : ''}<rect x="10" y="72" width="80" height="16" rx="5" fill="#555" ${sw(4)}/></svg>`; }
+const RTHEME = {
+  bagger: {
+    go: '🐹', no: '🦔',
+    back: () => `<rect x="290" y="250" width="1020" height="620" rx="90" fill="#8d6e63" ${sw(6)}/><rect x="290" y="250" width="1020" height="40" rx="20" fill="#7cb342" ${sw(5)}/>`,
+    cell: s => `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="72" rx="46" ry="20" fill="#3e2723" ${sw(4)}/></svg>`
+  },
+  feuerwehr: {
+    go: '🔥', no: '🪴',
+    back: f => `<polygon points="${f === 3 ? '260,470 800,250 1340,470' : '400,300 800,120 1200,300'}" fill="#8d3b2f" ${sw(6)}/><rect x="${f === 3 ? 300 : 410}" y="${f === 3 ? 460 : 295}" width="${f === 3 ? 1000 : 780}" height="${f === 3 ? 400 : 575}" fill="#ef8a80" ${sw(6)}/>`,
+    cell: () => `<svg viewBox="0 0 100 100"><rect x="6" y="6" width="88" height="88" rx="6" fill="#cdeeff" ${sw(5)}/><path d="M50 8 V92 M8 50 H92" stroke="${O}" stroke-width="4"/></svg>`
+  },
+  polizei: {
+    go: 'blue', no: 'red',
+    back: f => `<rect x="${f === 3 ? 300 : 460}" y="${f === 3 ? 400 : 250}" width="${f === 3 ? 1000 : 680}" height="${f === 3 ? 330 : 610}" rx="60" fill="#263238" ${sw(6)}/>`,
+    cell: () => domeSvg('#2196f3', false)
+  },
+  heli: {
+    go: '🙋', no: '🐈',
+    back: f => `<rect x="${f === 3 ? 300 : 410}" y="${f === 3 ? 420 : 250}" width="${f === 3 ? 1000 : 780}" height="${f === 3 ? 440 : 620}" fill="#eceff1" ${sw(6)}/><rect x="${f === 3 ? 700 : 700}" y="${f === 3 ? 380 : 210}" width="200" height="50" rx="8" fill="#fff" ${sw(5)}/><text x="800" y="${f === 3 ? 419 : 249}" font-size="38" font-weight="900" text-anchor="middle" fill="#e53935" font-family="system-ui,sans-serif">H</text>`,
+    cell: () => `<svg viewBox="0 0 100 100"><rect x="6" y="6" width="88" height="88" rx="8" fill="#cdeeff" ${sw(5)}/></svg>`
+  }
+};
+async function reactGame(ctx, n, ch) {
+  const th = RTHEME[ch];
+  for (let t = 0; t < n; t++) {
+    if (t > 0 && ctx.timeUp()) break;
+    frame();
+    const L = ctx.level(), c = RCFG[L], lay = RLAY[c.f];
+    svgBox(`<svg viewBox="0 0 1600 900">${th.back(c.f)}</svg>`, 0, 0, 1600, 900).style.pointerEvents = 'none';
+    const fields = lay.pos.map(([x, y], i) => {
+      const fd = put(E('div', 'rfield svgbox', th.cell(lay.s)), x - lay.s / 2, y - lay.s / 2, lay.s, lay.s); fd._i = i;
+      const inner = put(E('div', 'emo rin'), 0, 0, lay.s, lay.s, fd); inner.style.fontSize = Math.round(lay.s * .62) + 'px';
+      fd._in = inner; return fd;
+    });
+    const stars = put(E('div', 'rstars'), 0, 156, 1600, 50);
+    for (let k = 0; k < 8; k++) stars.appendChild(E('span', '', '⭐'));
+    const goPic = ch === 'polizei' ? pic(domeSvg('#2196f3', true), 90, 90) : `<div class="emo big">${th.go}</div>`;
+    setTask('react_' + ch, goPic + ARR + '<div class="emo big">👆</div><div class="emo big">⚡</div>');
+    await say('react_' + ch); if (c.nogo) await say('react_no_' + ch);
+    let hits = 0, nogoErr = 0, nogoCnt = 0, dur = c.dur, rts = [], last = -1, cur = null;
+    const show = (fd, kind) => {
+      fd.classList.add('on'); fd._no = kind === 'no';
+      if (ch === 'polizei') { fd.innerHTML = domeSvg(kind === 'no' ? '#e53935' : '#2196f3', true); fd._in = null; }
+      else { fd._in.textContent = kind === 'no' ? th.no : th.go; fd._in.animate([{ translate: '0 40%', scale: .3, opacity: 0 }, { translate: '0 0', scale: 1, opacity: 1 }], { duration: 180, easing: 'cubic-bezier(.3,1.6,.5,1)' }); }
+    };
+    const hide = fd => {
+      fd.classList.remove('on'); fd._no = false;
+      if (ch === 'polizei') { fd.innerHTML = th.cell(lay.s); }
+      else if (fd._in) { const a = fd._in.animate([{ opacity: 1 }, { opacity: 0, translate: '0 30%' }], { duration: 160 }); a.onfinish = () => { if (!fd.classList.contains('on')) fd._in.textContent = ''; }; }
+    };
+    fields.forEach(fd => onTap(fd, () => {
+      if (!cur || cur.fd !== fd) return;
+      const c0 = cur; cur = null; clearTimeout(c0.to); c0.r(fd._no ? 'nogo' : 'hit');
+    }));
+    for (let k = 0; k < 8; k++) {
+      await wait(rnd(550, 1250));
+      let i; do { i = rnd(0, fields.length - 1); } while (i === last && fields.length > 1); last = i;
+      const fd = fields[i], isNo = c.nogo && k > 0 && nogoCnt < 3 && Math.random() < c.nogo;
+      show(fd, isNo ? 'no' : 'go');
+      if (isFirst(t, ctx.id) && k === 0) demoTap(fd);
+      const t0 = performance.now();
+      const res = await G(new Promise(r => { cur = { fd, r, to: setTimeout(() => { cur = null; r('timeout'); }, isNo ? dur * 1.2 : (isFirst(t, ctx.id) && k === 0 ? dur * 2 : dur)) }; }));
+      const rc = lrect(fd);
+      if (isNo) {
+        nogoCnt++; k--;
+        if (res === 'nogo') { nogoErr++; anim(fd, 'shake', 450); SFX.soft(); speak('react_nicht'); }
+        else SFX.tone(660, .08, 'sine', .05);
+        hide(fd); continue;
+      }
+      if (res === 'hit') {
+        hits++; rts.push(performance.now() - t0); dur = Math.max(c.dur * .6, dur * .93);
+        stars.children[hits - 1].classList.add('on'); anim(stars.children[hits - 1], 'bounce', 700);
+        SFX.tone(520 * Math.pow(1.06, hits), .1, 'triangle', .1); vib(15);
+        if (ch === 'feuerwehr') { splash(rc.cx, rc.cy, '#4fc3f7'); puff(rc.cx, rc.y + 20, 1.2, 'smoke', 0); }
+        else if (ch === 'polizei') sparkles(rc.cx, rc.cy, 5, '✨');
+        else if (ch === 'heli') { fd._in.textContent = '🙌'; }
+        else sparkles(rc.cx, rc.cy, 4, '✨');
+        anim(fd, 'bounce', 500);
+      } else { dur = Math.min(c.dur * 1.4, dur * 1.1); }
+      await wait(ch === 'heli' && res === 'hit' ? 250 : 60); hide(fd);
+    }
+    await wait(500);
+    await say('react_n_' + hits);
+    const st = P.games[ctx.id]; if (rts.length) { const avg = rts.reduce((a, b) => a + b, 0) / rts.length; st.rt = Math.round(st.rt ? st.rt * .6 + avg * .4 : avg); }
+    if (hits >= 6 && !nogoErr) await praise();
+    ctx.report(hits < 5 || nogoErr > 1 ? 1 : 0); await wait(400);
+  }
+}
+
+Object.assign(PH, {
+  intro_react_bagger: 'Die Hamster spielen Verstecken. Bist du schnell genug?', react_bagger: 'Wenn ein Hamster aus dem Loch schaut, tipp ihn ganz schnell an!', react_no_bagger: 'Aber den Igel nicht, der piekst!',
+  intro_react_feuerwehr: 'Überall flackert ein Feuer auf. Flo braucht schnelle Hilfe!', react_feuerwehr: 'Wo es brennt, tipp ganz schnell drauf!', react_no_feuerwehr: 'Aber die Blumen nicht, die brauchen kein Löschwasser!',
+  intro_react_polizei: 'Paulas Blaulichter blinken. Bist du schnell genug?', react_polizei: 'Wenn ein blaues Licht leuchtet, tipp ganz schnell drauf!', react_no_polizei: 'Aber nicht das rote Licht!',
+  intro_react_heli: 'Im Krankenhaus winken Leute aus dem Fenster. Hanna will allen zurückwinken!', react_heli: 'Wer winkt? Tipp ganz schnell drauf!', react_no_heli: 'Aber die Katze nicht, die schläft nur!',
+  react_nicht: 'Den nicht!', react_n_0: 'Das war schnell! Nochmal, gleich klappt es bestimmt.', react_n_1: 'Du hast einen erwischt!', react_n_8: 'Du hast alle acht erwischt! Super schnell!'
+});
+['zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben'].forEach((w, i) => PH['react_n_' + (i + 2)] = 'Du hast ' + w + ' erwischt!');
 const GAMES = { graben: gGraben, zaehlen: gZaehlen, farben: gFarben, gross: gGross, formen: gFormen, fahrzeug: gFahrzeug, praepos: gPraepos, reihe: gReihe, memory: gMemory,
   loeschen: gLoeschen, leiter: gLeiter, ausruestung: gAusruestung, ampel: gAmpel, suchbild: gSuchbild, schatten: gSchatten, landen: gLanden, teddy: gTeddy, koffer: gKoffer,
   malen_bagger: (c, n) => gMalen(c, n, 'bagger'), malen_feuerwehr: (c, n) => gMalen(c, n, 'feuerwehr'), malen_polizei: (c, n) => gMalen(c, n, 'polizei'), malen_heli: (c, n) => gMalen(c, n, 'heli'),
+  react_bagger: (c, n) => reactGame(c, n, 'bagger'), react_feuerwehr: (c, n) => reactGame(c, n, 'feuerwehr'), react_polizei: (c, n) => reactGame(c, n, 'polizei'), react_heli: (c, n) => reactGame(c, n, 'heli'),
   stupsen: gStupsen, wasserbomben: gWasserbomben, schlauch: gSchlauch, fahren: gFahren, nachmachen: gNachmachen, pakete: gPakete, flug: gFlug };
 
 /* =========================================================
@@ -2571,7 +2683,7 @@ function renderParent() {
 <div class="cardp"><h2>Spiele &amp; Schwierigkeit</h2>
  <p class="muted">Die Stufe passt sich automatisch an: 3× in Folge auf Anhieb richtig → eine Stufe höher. Häufen sich Fehler → eine Stufe zurück. Kommt ein Spiel zum 3. und zum 5. Mal dran, wird es automatisch eine Stufe schwerer. Du kannst die Stufe hier auch selbst setzen.</p>
  <div class="g">${CHAR_IDS.map(ch => `<div class="gh">${esc(CHARS[ch].title())}</div>` + GAME_IDS.filter(g => GAME_META[g].ch === ch).map(g => { const s = P.games[g], m = GAME_META[g]; const pct = s.tasks ? Math.round(s.first / s.tasks * 100) : 0; return `<input type="checkbox" data-g="${g}" ${SET.games[g] ? 'checked' : ''}>
- <div><b>${m.t}</b>${m.age >= 3 ? '<span class="age">ab 3</span>' : ''}<div class="muted">${m.d} · ${s.tasks} Aufgaben${s.tasks ? ` · ${pct} % auf Anhieb` : ''} · ${s.plays || 0}× dran gewesen</div></div>
+ <div><b>${m.t}</b>${m.age >= 3 ? '<span class="age">ab 3</span>' : ''}<div class="muted">${m.d} · ${s.tasks} Aufgaben${s.tasks ? ` · ${pct} % auf Anhieb` : ''} · ${s.plays || 0}× dran gewesen${s.rt ? ` · Reaktion ⌀ ${(s.rt / 1000).toFixed(1).replace('.', ',')} s` : ''}</div></div>
  <div class="lv"><button data-lv="${g}" data-d="-1">−</button><span>Stufe ${s.level}/${m.max}</span><button data-lv="${g}" data-d="1">+</button></div>`; }).join('')).join('')}</div></div>
 <div class="cardp"><h2>Ton &amp; Stimme</h2>
  <div class="row"><label for="pSnd">Geräusche</label><input type="checkbox" id="pSnd" ${SET.sound ? 'checked' : ''}></div>
