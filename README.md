@@ -11,6 +11,7 @@ Auf dem Startbildschirm wischst du zwischen den vier Figuren hin und her. Pfeile
 | Flo, das Feuerwehrauto | Feuerwehr-Abzeichen | Feuerwache |
 | Paula, das Polizeiauto | Polizei-Abzeichen | Polizeiwache |
 | Hanna, der Rettungshubschrauber | Retter-Abzeichen | Hangar |
+| Toni, der Traktor (Bauernhof) | Bauernhof-Abzeichen | Scheune |
 
 ## Ablauf einer Runde (5–10 Minuten)
 1. Die Figur kommt angefahren (bzw. angeflogen) und zeigt blass, was es heute zu verdienen gibt.
@@ -18,8 +19,8 @@ Auf dem Startbildschirm wischst du zwischen den vier Figuren hin und her. Pfeile
 3. Am Ende fährt die Figur in ihre Garage oder Wache und schläft. Die Belohnung kommt in die Sammlung.
 
 ## Schlafenszeit
-- Nach einer Runde schläft die gespielte Figur. Titelbild: „Der Bagger schläft jetzt und ist in der Garage.“
-- Eine weitere Runde ist dann noch mit **einer anderen** Figur möglich. Danach schlafen **alle**.
+- Pro 12 Stunden darf man sich **zwei Fahrzeuge** aussuchen (jedes einmal). Das gespielte schläft danach, Titelbild z. B. „Der Bagger schläft jetzt und ist in der Garage.“
+- Nach der zweiten Runde schlafen **alle**: Sie stehen nebeneinander unter dem Mond und sagen „Bis morgen!“.
 - Alle wachen 12 Stunden nach der ersten Runde wieder auf.
 - Im Elternbereich: Begrenzung ein/aus, „Für heute festlegen“ (1–5 Runden oder unbegrenzt), „Alle aufwecken“.
 
@@ -55,6 +56,15 @@ Auf dem Startbildschirm wischst du zwischen den vier Figuren hin und her. Pfeile
 | Hubschrauber | Hanna ausmalen | Farben benennen, Feinmotorik | 3 |
 | Hubschrauber | Pakete abwerfen | Timing, Fallen beobachten | 3 |
 | Hubschrauber | Zum Krankenhaus fliegen | Vorschreib-Übung; ab Stufe 3 Abzweigung: Krankenhaus finden | 4 |
+
+| Alle fünf | Teilen ist toll | Brote, Kekse, Brezeln, Ballons, Karotten gerecht verteilen: wer mehr hat, bekommt erst wieder etwas, wenn alle gleich viel haben | 4 |
+| Alle fünf | Reaktion | Hamster, Feuer, Blaulicht, Winken, Küken: schnell antippen, Stufe 4 mit Nicht-Antippen | 4 |
+| Traktor | Hofladen *(immer zuerst)* | Einkaufen mit begrenztem Geld: Der Geldbeutel wird leer, zu Teures geht nicht mehr; Stufe 4 mit 2-Euro-Münzen und Wechselgeld | 4 |
+| Traktor | Wer macht Muh? | Tiere und ihre Laute | 3 |
+| Traktor | Tiere füttern | Wer frisst was | 3 |
+| Traktor | Feld abernten | Mit dem Mähdrescher übers Feld wischen, Korn in den Anhänger | 3 |
+| Traktor | Tiere in den Stall | Sortieren nach Art | 3 |
+| Traktor | Toni ausmalen | Farben benennen, Feinmotorik | 3 |
 
 ## Didaktik
 - **Jede Aufgabe doppelt:** gesprochen und als Auftragskarte (Bild). Tippen auf die Karte oder 🔊 wiederholt den Satz.

@@ -148,6 +148,10 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overflow:clip;position
 .rstars{z-index:20;display:flex;justify-content:center;gap:10px;font-size:40px;line-height:1}
 .rstars span{opacity:.22;filter:grayscale(1)}
 .rstars span.on{opacity:1;filter:none}
+.ptag{background:#fff;border:4px solid #3b2f2a;border-radius:14px;display:flex;flex-direction:column;align-items:center;padding:2px 8px;font-size:30px;line-height:1.1;color:#3b2f2a}
+.ptag span{font-size:16px;color:#f9a825;letter-spacing:2px}
+.chaff{border-radius:30%;background:rgba(242,193,78,.85)}
+.night{background:linear-gradient(rgba(16,24,64,.6),rgba(16,24,64,.25));z-index:1;pointer-events:none}
 /* Elternbereich */
 #parent{display:none;position:fixed;inset:0;z-index:1000;background:#f4f1ee;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text;font-size:16px;color:#2b2522}
 #parent.open{display:block}
@@ -248,6 +252,18 @@ const GAME_META = {
   react_feuerwehr: { ch: 'feuerwehr', t: 'Schnell löschen (Reaktion)', n: 2, max: 4, veh: 'feuerwehr', age: 2, d: 'Reaktion und Aufmerksamkeit; Stufe 4 mit Nicht-Antippen (Blumen)' },
   react_polizei:   { ch: 'polizei', t: 'Blaulicht fangen (Reaktion)', n: 2, max: 4, veh: 'polizei', age: 2, d: 'Reaktion und Aufmerksamkeit; Stufe 4 mit Nicht-Antippen (rotes Licht)' },
   react_heli:      { ch: 'heli', t: 'Wer winkt? (Reaktion)', n: 2, max: 4, veh: 'heli', age: 2, d: 'Reaktion und Aufmerksamkeit; Stufe 4 mit Nicht-Antippen (Katze)' },
+  hofladen:        { ch: 'bauernhof', t: 'Hofladen (einkaufen und bezahlen)', n: 3, max: 4, veh: 'traktor', age: 2, d: 'Einkaufen mit begrenztem Geld im Geldbeutel, Zählen 1–5, Preise; Stufe 4 mit 2-Euro-Münzen und Wechselgeld' },
+  tierstimmen:     { ch: 'bauernhof', t: 'Wer macht Muh? (Tierstimmen)', n: 6, max: 3, veh: 'traktor', age: 2, d: 'Tiere und ihre Laute, Hörverständnis' },
+  fuettern:        { ch: 'bauernhof', t: 'Tiere füttern', n: 5, max: 3, veh: 'traktor', age: 2, d: 'Wissen: wer frisst was, Wortschatz' },
+  ernten:          { ch: 'bauernhof', t: 'Feld abernten (Mähdrescher)', n: 2, max: 3, veh: 'maehdrescher', age: 2, d: 'Ausdauer beim Wischen, Auge-Hand-Koordination' },
+  stall:           { ch: 'bauernhof', t: 'Tiere in den Stall', n: 6, max: 3, veh: 'traktor', age: 2, d: 'Sortieren nach Art' },
+  malen_bauernhof: { ch: 'bauernhof', t: 'Toni ausmalen', n: 1, max: 3, veh: 'traktor', age: 2, d: 'Farben benennen, Feinmotorik' },
+  react_bauernhof: { ch: 'bauernhof', t: 'Küken im Heu (Reaktion)', n: 2, max: 4, veh: 'traktor', age: 2, d: 'Reaktion und Aufmerksamkeit; Stufe 4 mit Nicht-Antippen (Biene)' },
+  teilen_bagger: { ch: 'bagger', t: 'Brotzeit teilen (Teilen ist toll)', n: 2, max: 4, veh: 'bagger', age: 2, d: 'Teilen und Fairness, gerecht verteilen (1:1-Zuordnung)' },
+  teilen_feuerwehr: { ch: 'feuerwehr', t: 'Kekse teilen (Teilen ist toll)', n: 2, max: 4, veh: 'feuerwehr', age: 2, d: 'Teilen und Fairness, gerecht verteilen (1:1-Zuordnung)' },
+  teilen_polizei: { ch: 'polizei', t: 'Brezeln teilen (Teilen ist toll)', n: 2, max: 4, veh: 'polizei', age: 2, d: 'Teilen und Fairness, gerecht verteilen (1:1-Zuordnung)' },
+  teilen_heli: { ch: 'heli', t: 'Luftballons teilen (Teilen ist toll)', n: 2, max: 4, veh: 'heli', age: 2, d: 'Teilen und Fairness, gerecht verteilen (1:1-Zuordnung)' },
+  teilen_bauernhof: { ch: 'bauernhof', t: 'Karotten teilen (Teilen ist toll)', n: 2, max: 4, veh: 'traktor', age: 2, d: 'Teilen und Fairness, gerecht verteilen (1:1-Zuordnung)' },
 };
 const GAME_IDS = Object.keys(GAME_META);
 
@@ -257,7 +273,8 @@ const DEF_SET = {
   sound: true, vol: 0.5, vibrate: true, rate: 0.92, pitch: 1.08, voiceURI: '',
   games: { graben: true, zaehlen: true, farben: true, gross: true, formen: true, fahrzeug: true, praepos: false, reihe: false, memory: true,
     loeschen: true, leiter: true, ausruestung: true, ampel: true, suchbild: true, schatten: true, landen: true, teddy: true, koffer: true,
-    malen_bagger: true, stupsen: true, malen_feuerwehr: true, wasserbomben: true, schlauch: true, malen_polizei: true, fahren: true, nachmachen: true, malen_heli: true, pakete: true, flug: true, react_bagger: true, react_feuerwehr: true, react_polizei: true, react_heli: true },
+    malen_bagger: true, stupsen: true, malen_feuerwehr: true, wasserbomben: true, schlauch: true, malen_polizei: true, fahren: true, nachmachen: true, malen_heli: true, pakete: true, flug: true, react_bagger: true, react_feuerwehr: true, react_polizei: true, react_heli: true,
+    hofladen: true, tierstimmen: true, fuettern: true, ernten: true, stall: true, malen_bauernhof: true, react_bauernhof: true, teilen_bagger: true, teilen_feuerwehr: true, teilen_polizei: true, teilen_heli: true, teilen_bauernhof: true },
   projIdx: 0, limitOn: true, todayN: { d: '', n: 0 }, wakeAll: 0, lastChar: 'bagger'
 };
 function loadJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ? v : d; } catch (e) { return d; } }
@@ -429,7 +446,7 @@ function stoneSvg(fill) { return `<svg viewBox="0 0 100 100">${stoneG(50, 50, 10
 const GREYS = ['#9e9e9e', '#8f8a86', '#a8a39f', '#b0aaa5'];
 const SLOTS = [[60, 78], [115, 80], [170, 78], [88, 42], [143, 42], [115, 8]];
 
-const VB = { bagger: [320, 240, .958], kipper: [340, 220, .886], walze: [320, 220, .955], betonmischer: [340, 220, .886], kran: [260, 320, .969], radlader: [340, 220, .964], feuerwehr: [360, 220, .886], polizei: [320, 190, .958], heli: [360, 220, .764] };
+const VB = { bagger: [320, 240, .958], kipper: [340, 220, .886], walze: [320, 220, .955], betonmischer: [340, 220, .886], kran: [260, 320, .969], radlader: [340, 220, .964], feuerwehr: [360, 220, .886], polizei: [320, 190, .958], heli: [360, 220, .764], traktor: [340, 232, .97], maehdrescher: [384, 240, .99] };
 function bagger(c = '#FFC107') {
   return `<rect x="18" y="182" width="206" height="48" rx="24" fill="#4a4a4a" ${sw()}/>
 <rect class="tread" x="25" y="189" width="192" height="34" rx="17" fill="none" stroke="#777" stroke-width="5" stroke-dasharray="10 10"/>
@@ -512,7 +529,7 @@ ${wheel(92, 170, 42)}${wheel(232, 170, 42)}`;
 }
 function vehSvg(id, o = {}) {
   const [w, h] = VB[id];
-  const body = { bagger: () => bagger(o.color), kipper: () => kipper(o.color, o.cab, o.load || 0), walze: () => walze(), betonmischer: () => mischer(), kran: () => kran(), radlader: () => radlader(), feuerwehr: () => feuerwehr(), polizei: () => polizei(), heli: () => heli() }[id]();
+  const body = { bagger: () => bagger(o.color), kipper: () => kipper(o.color, o.cab, o.load || 0), walze: () => walze(), betonmischer: () => mischer(), kran: () => kran(), radlader: () => radlader(), feuerwehr: () => feuerwehr(), polizei: () => polizei(), heli: () => heli(), traktor: () => traktor(), maehdrescher: () => maehdrescher() }[id]();
   return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 }
 /* ---------- Blinklichter (dezent) ---------- */
@@ -571,7 +588,8 @@ const CHARS = {
   bagger:    { name: 'Bruno', veh: 'bagger', title: () => genitive(SET.name) + ' Baustelle', sign: 'BRUNO', wall: '#b0bec5', door: '#90a4ae', siren: false },
   feuerwehr: { name: 'Flo', veh: 'feuerwehr', title: () => 'Feuerwehr Flo', sign: 'FEUERWACHE', wall: '#ef9a9a', door: '#e53935', siren: true, badge: ['#e53935', '#ffd54f', '🚒'] },
   polizei:   { name: 'Paula', veh: 'polizei', title: () => 'Polizei Paula', sign: 'POLIZEI', wall: '#90caf9', door: '#1565c0', siren: true, badge: ['#1565c0', '#cfd8dc', '🚓'] },
-  heli:      { name: 'Hanna', veh: 'heli', title: () => 'Hubschrauber Hanna', sign: 'HANGAR', wall: '#ffcc80', door: '#ef6c00', siren: false, badge: ['#ef6c00', '#fff3e0', '🚁'] }
+  heli:      { name: 'Hanna', veh: 'heli', title: () => 'Hubschrauber Hanna', sign: 'HANGAR', wall: '#ffcc80', door: '#ef6c00', siren: false, badge: ['#ef6c00', '#fff3e0', '🚁'] },
+  bauernhof: { name: 'Toni', veh: 'traktor', title: () => 'Traktor Toni', sign: 'SCHEUNE', wall: '#e57373', door: '#8d6e63', siren: false, badge: ['#43a047', '#fff59d', '🚜'] }
 };
 const CHAR_IDS = Object.keys(CHARS);
 /* Garage / Wache / Hangar mit Schild */
@@ -2419,10 +2437,391 @@ Object.assign(PH, {
   react_nicht: 'Den nicht!', react_n_0: 'Das war schnell! Nochmal, gleich klappt es bestimmt.', react_n_1: 'Du hast einen erwischt!', react_n_8: 'Du hast alle acht erwischt! Super schnell!'
 });
 ['zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben'].forEach((w, i) => PH['react_n_' + (i + 2)] = 'Du hast ' + w + ' erwischt!');
+/* =========================================================
+   BAUERNHOF: Toni, der Traktor
+   ========================================================= */
+function traktor(c = '#43a047') {
+  return `<path d="M24 152 A66 66 0 0 1 156 152" fill="none" stroke="${O}" stroke-width="12"/>
+<path d="M40 150 L40 60 Q40 34 66 34 L150 34 Q170 34 170 54 L170 150Z" fill="${c}" ${sw()}/>
+<path d="M56 50 L154 50 L154 110 L56 110Z" fill="#cdeeff" ${sw(4)}/>
+${eyesG(105, 80, 9, 1.35, c)}
+<path d="M90 126 Q105 135 120 126" fill="none" stroke="${O}" stroke-width="4" stroke-linecap="round"/>
+<rect x="250" y="66" width="12" height="50" fill="#555" ${sw(3)}/>
+<rect x="160" y="112" width="160" height="60" rx="10" fill="${c}" ${sw()}/>
+<rect x="298" y="120" width="22" height="44" rx="4" fill="#2e7d32" ${sw(4)}/>
+<path d="M300 130 H318 M300 142 H318 M300 154 H318" stroke="${O}" stroke-width="3"/>
+${beacon(105, 26)}
+<g class="wh"><circle cx="90" cy="170" r="58" fill="#333" ${sw(5)}/>${[0, 45, 90, 135].map(a => `<line x1="${90 + Math.cos(a * Math.PI / 180) * 58}" y1="${170 + Math.sin(a * Math.PI / 180) * 58}" x2="${90 - Math.cos(a * Math.PI / 180) * 58}" y2="${170 - Math.sin(a * Math.PI / 180) * 58}" stroke="#555" stroke-width="5"/>`).join('')}<circle cx="90" cy="170" r="26" fill="#fdd835" ${sw(4)}/><circle cx="90" cy="170" r="8" fill="${O}"/></g>
+<g class="wh"><circle cx="272" cy="192" r="34" fill="#333" ${sw(5)}/><circle cx="272" cy="192" r="15" fill="#fdd835" ${sw(3)}/><path d="M262 192 H282 M272 182 V202" stroke="${O}" stroke-width="3"/></g>`;
+}
+function maehdrescher() {
+  return `<rect x="96" y="40" width="130" height="38" rx="6" fill="#c62828" ${sw()}/>
+<polyline points="130,58 70,30 46,36" fill="none" stroke="${O}" stroke-width="16" stroke-linecap="round"/><polyline points="130,58 70,30 46,36" fill="none" stroke="#e53935" stroke-width="8" stroke-linecap="round"/>
+<rect x="80" y="74" width="250" height="110" rx="14" fill="#e53935" ${sw()}/>
+<rect x="232" y="18" width="88" height="62" rx="10" fill="#e53935" ${sw()}/><rect x="244" y="28" width="66" height="40" rx="6" fill="#cdeeff" ${sw(4)}/>
+${eyesG(277, 48, 8, 1.35, '#e53935')}
+<path d="M265 98 Q277 105 289 98" fill="none" stroke="${O}" stroke-width="4" stroke-linecap="round"/>
+<rect x="320" y="150" width="58" height="46" rx="6" fill="#fdd835" ${sw(4)}/>
+<g class="wh"><circle cx="350" cy="146" r="30" fill="none" stroke="${O}" stroke-width="5"/><path d="M320 146 H380 M350 116 V176 M329 125 L371 167 M371 125 L329 167" stroke="${O}" stroke-width="4"/></g>
+${beacon(277, 10)}
+${wheel(262, 194, 44)}${wheel(128, 206, 32)}`;
+}
+const FARM_VEH = { traktor: [340, 232, .97, () => traktor()], maehdrescher: [384, 240, .99, () => maehdrescher()] };
+const coinSvg = v => v === 2
+  ? `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#cfd8dc" ${sw(5)}/><circle cx="50" cy="50" r="30" fill="#ffca28" ${sw(3)}/><text x="50" y="64" font-size="40" font-weight="900" text-anchor="middle" fill="${O}" font-family="system-ui,sans-serif">2</text></svg>`
+  : `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#ffca28" ${sw(5)}/><circle cx="50" cy="50" r="32" fill="none" stroke="#f9a825" stroke-width="4"/><text x="50" y="64" font-size="40" font-weight="900" text-anchor="middle" fill="${O}" font-family="system-ui,sans-serif">1</text></svg>`;
+function priceTag(p, dots = true) {
+  return `<div class="ptag"><b>${p} €</b>${dots ? `<span>${'●'.repeat(p)}</span>` : ''}</div>`;
+}
+
+/* B1) Hofladen – einkaufen und bezahlen (1–5 €) */
+const SHOP = [['apfel', '🍎', 'einen Apfel', 'der Apfel'], ['ei', '🥚', 'ein Ei', 'das Ei'], ['milch', '🥛', 'eine Milch', 'die Milch'], ['brot', '🍞', 'ein Brot', 'das Brot'], ['kaese', '🧀', 'einen Käse', 'der Käse'], ['karotte', '🥕', 'eine Karotte', 'die Karotte'], ['honig', '🍯', 'einen Honig', 'der Honig'], ['kartoffel', '🥔', 'eine Kartoffel', 'die Kartoffel'], ['birne', '🍐', 'eine Birne', 'die Birne'], ['erdbeere', '🍓', 'eine Erdbeere', 'die Erdbeere']];
+const HLCFG = [null, { k: 2, coins: [1, 1, 1], cap: 2 }, { k: 3, coins: [1, 1, 1, 1, 1], cap: 3 }, { k: 3, coins: [1, 1, 1, 1, 1, 1], cap: 3 }, { k: 4, coins: [2, 2, 2, 1, 1], cap: 4 }];
+async function gHofladen(ctx, n) {
+  frame();
+  const L = ctx.level(), c = HLCFG[L];
+  // Stand, Bauer, Teller, Korb, Geldbeutel (bleiben für den ganzen Besuch)
+  let stripes = ''; for (let i = 0; i < 12; i++) stripes += `<path d="M${260 + i * 90} 190 h90 v50 q-45 30 -90 0Z" fill="${i % 2 ? '#fff' : '#e53935'}" ${sw(4)}/>`;
+  svgBox(`<svg viewBox="0 0 1600 900"><rect x="280" y="230" width="20" height="300" fill="#8d6e63" ${sw(4)}/><rect x="1300" y="230" width="20" height="300" fill="#8d6e63" ${sw(4)}/>${stripes}<rect x="250" y="440" width="1100" height="90" rx="10" fill="#a1887f" ${sw(6)}/><rect x="250" y="440" width="1100" height="20" fill="#8d6e63"/></svg>`, 0, 0, 1600, 900).style.pointerEvents = 'none';
+  const farmer = emoBox('🧑‍🌾', 1120, 270, 170); farmer.style.zIndex = 1;
+  const tray = svgBox(`<svg viewBox="0 0 200 80"><ellipse cx="100" cy="44" rx="94" ry="30" fill="#eceff1" ${sw(5)}/><ellipse cx="100" cy="40" rx="70" ry="18" fill="#fff"/></svg>`, 880, 460, 220, 88); tray.style.zIndex = 3;
+  const basket = emoBox('🧺', 70, 610, 230); basket.style.zIndex = 3;
+  const PX = 1040, PY = 600;
+  svgBox(`<svg viewBox="0 0 460 290"><path d="M30 80 Q30 30 80 30 L380 30 Q430 30 430 80 L430 250 Q430 280 400 280 L60 280 Q30 280 30 250Z" fill="#8d6e63" ${sw(6)}/><rect x="50" y="50" width="360" height="210" rx="20" fill="#a1887f"/><path d="M200 30 Q230 4 260 30" fill="none" stroke="${O}" stroke-width="8"/></svg>`, PX - 20, PY - 20, 470, 296).style.zIndex = 2;
+  const slot = i => [PX + 20 + (i % 4) * 104, PY + 14 + Math.floor(i / 4) * 116];
+  let purse = [];
+  const addCoin = v => { const sz = v === 2 ? 112 : 100, [x, y] = slot(purse.length), cn = svgBox(coinSvg(v), x, y, sz, sz); cn._v = v; cn.style.zIndex = 8; purse.push(cn); cn.animate([{ scale: 0 }, { scale: 1 }], { duration: 250, fill: 'backwards' }); return cn; };
+  const relayout = () => purse.forEach((cn, i) => { const [x, y] = slot(i); moveTo(cn, x, y, 250); });
+  c.coins.forEach(addCoin);
+  const money = () => purse.reduce((a, cn) => a + cn._v, 0);
+  const purseHtml = () => `<div class="emo big">👛</div>` + ARR + `<div style="display:flex;gap:4px">${purse.map(cn => pic(coinSvg(cn._v), 58, 58)).join('')}</div>`;
+  S.prompt = 'laden_geld_' + money(); if (S.bubble) S.bubble.innerHTML = purseHtml();
+  await say('laden_geld_' + money());
+  let basketN = 0, items = [], tags = [];
+  const maxT = Math.max(3, n + 1);
+  for (let t = 0; t < maxT && money() > 0; t++) {
+    if (t > 0 && ctx.timeUp()) break;
+    Drag.reset(); items.forEach(x => x.remove()); tags.forEach(x => x.remove()); items = []; tags = [];
+    const m = money(), choice = t >= 1 && (m <= 3 || L === 1);
+    const set = shuffle(SHOP).slice(0, c.k), prices = {};
+    let target = null;
+    if (choice) {
+      set.forEach(o => prices[o[0]] = rnd(1, 5));
+      const cheap = rnd(0, set.length - 1); prices[set[cheap][0]] = rnd(1, Math.min(m, c.cap + 1));
+      if (m < 5) { let ex; do { ex = rnd(0, set.length - 1); } while (ex === cheap); prices[set[ex][0]] = rnd(m + 1, 5); }
+    } else {
+      target = pick(set); set.forEach(o => prices[o[0]] = rnd(1, 5)); prices[target[0]] = rnd(1, Math.min(m, c.cap));
+    }
+    const xs = { 2: [430, 650], 3: [380, 560, 740], 4: [330, 490, 650, 810] }[c.k];
+    items = set.map((o, i) => {
+      const it = emoBox(o[1], xs[i] - 70, 300, 140); it._v = o[0]; it._p = prices[o[0]]; it.style.zIndex = 6;
+      const tg = put(E('div', '', priceTag(prices[o[0]])), xs[i] - 60, 450, 120, 70); tg.style.zIndex = 4; tg.style.pointerEvents = 'none'; tags.push(tg);
+      it.animate([{ scale: 0 }, { scale: 1 }], { duration: 300, delay: i * 70, fill: 'backwards' }); return it;
+    });
+    const ok = nd => choice ? nd._p <= m : nd._v === target[0];
+    const right = items.find(ok);
+    if (choice) setTask('laden_wahl_' + m, purseHtml() + '<div class="emo big">❓</div>');
+    else setTask('laden_kauf_' + target[0], `<div class="emo big">${target[1]}</div>` + ARR + '<div class="emo big">🧺</div>');
+    let errors = 0, bought = null;
+    // 1) Ware aussuchen und in den Korb legen
+    await G(new Promise(res => {
+      for (const nd of items) Drag.addItem(nd, async (td, tn, it) => {
+        if (ok(nd)) {
+          it.locked = true; const br = lrect(basket); await moveTo(nd, br.cx - 60 + (basketN % 3) * 18, br.y - 10, 300);
+          nd.style.width = nd.style.height = '110px'; nd.style.fontSize = '90px'; nd.classList.remove('item', 'sel', 'glow'); anim(basket, 'happy', 900); SFX.pop();
+          items = items.filter(x => x !== nd); bought = nd; res(); return true;
+        }
+        errors++; SFX.soft(); anim(nd, 'shake', 450);
+        try { if (choice) { await G(say('kostet_' + nd._p)); await G(say('laden_teuer')); } else await G(say('laden_das_' + nd._v)); } catch (e) {}
+        if (errors >= 2) { glow(right); demoDrag(right, basket); } else speak(S.prompt);
+        return false;
+      });
+      Drag.addTarget(basket, { id: 'korb', margin: 50 });
+      if (isFirst(t, 'hofladen')) wait(2600).then(() => { if (right.classList.contains('item')) demoDrag(right, basket); }).catch(() => {});
+    }));
+    glow(right, false); basketN++;
+    // 2) Bezahlen mit dem Geld aus dem Geldbeutel
+    Drag.reset();
+    const price = bought._p;
+    S.prompt = 'kostet_' + price;
+    if (S.bubble) { S.bubble.innerHTML = priceTag(price) + ARR + pic(`<svg viewBox="0 0 200 80"><ellipse cx="100" cy="44" rx="94" ry="30" fill="#eceff1" ${sw(5)}/></svg>`, 110, 46); S.bubble.animate([{ scale: .85 }, { scale: 1 }], 300); }
+    await say('kostet_' + price); if (t === 0) await say('laden_zahl');
+    let paid = 0, change = 0; const onTray = [];
+    await G(new Promise(res => {
+      const arm = cn => Drag.addItem(cn, async (td, tn, it) => {
+        if (paid >= price) return false;
+        it.locked = true; const tr = lrect(tray), k = onTray.length;
+        purse = purse.filter(x => x !== cn);
+        await moveTo(cn, tr.x + 30 + (k % 5) * 30, tr.y - 18 - Math.floor(k / 5) * 14, 220);
+        cn.style.width = cn.style.height = (cn._v === 2 ? 80 : 70) + 'px'; cn.classList.remove('item', 'sel'); onTray.push(cn);
+        paid += cn._v; SFX.tone(1200, .08, 'triangle', .07); SFX.count(paid); speak('n' + Math.min(6, paid));
+        if (paid >= price) { change = paid - price; setTimeout(res, FAST ? 10 : 600); }
+        else relayout();
+        return true;
+      });
+      purse.forEach(arm);
+      Drag.addTarget(tray, { id: 'teller', margin: 60 });
+      if (isFirst(t, 'hofladen')) wait(1800).then(() => { if (!paid && purse[0]) demoDrag(purse[0], tray); }).catch(() => {});
+    }));
+    SFX.tone(1320, .12, 'triangle', .08); SFX.tone(1760, .2, 'triangle', .08, .12); vib();
+    onTray.forEach((cn, i) => { cn.animate([{ opacity: 1 }, { opacity: 0, translate: '160px -80px', scale: .4 }], { duration: 500, delay: i * 60, fill: 'forwards' }); setTimeout(() => cn.remove(), 700); });
+    anim(farmer, 'happy', 1200);
+    relayout();
+    if (change) { await wait(500); for (let i = 0; i < change; i++) addCoin(1); SFX.tone(1200, .08, 'triangle', .07); await say('laden_wechsel'); }
+    await say('laden_danke');
+    const left = money();
+    if (left > 0) { if (S.bubble) S.bubble.innerHTML = purseHtml(); await say('laden_rest_' + left); }
+    ctx.report(errors); await wait(300);
+  }
+  if (money() === 0) await say('laden_leer'); else await say('laden_sparen');
+  await wait(300);
+}
+
+/* B2) Tierstimmen – wer macht Muh? */
+const TIERE = [['kuh', '🐄', 'Muh', 'Die Kuh'], ['schaf', '🐑', 'Mäh', 'Das Schaf'], ['huhn', '🐔', 'Gack gack', 'Das Huhn'], ['schwein', '🐖', 'Grunz grunz', 'Das Schwein'], ['hund', '🐶', 'Wau wau', 'Der Hund'], ['katze', '🐱', 'Miau', 'Die Katze'], ['pferd', '🐴', 'Wieher', 'Das Pferd'], ['ente', '🦆', 'Quak quak', 'Die Ente'], ['hahn', '🐓', 'Kikeriki', 'Der Hahn'], ['ziege', '🐐', 'Meck meck', 'Die Ziege']];
+const gTierstimmen = (ctx, n) => vocabTapGame(ctx, n, TIERE, 'tier', 'tierstimmen');
+
+/* B3) Tiere füttern – was frisst wer? */
+const FUTTER = { heu: ['🌾', 'Heu'], gras: ['🌿', 'Gras'], karotte: ['🥕', 'Karotten'], mais: ['🌽', 'Körner'], apfel: ['🍎', 'Äpfel'], knochen: ['🦴', 'Knochen'], fisch: ['🐟', 'Fisch'], kartoffel: ['🥔', 'Kartoffeln'] };
+const FRISST = [['kuh', '🐄', 'heu', ['gras']], ['schaf', '🐑', 'gras', ['heu']], ['hase', '🐰', 'karotte', ['gras', 'heu', 'apfel']], ['huhn', '🐔', 'mais', []], ['pferd', '🐴', 'apfel', ['heu', 'gras', 'karotte']], ['hund', '🐶', 'knochen', []], ['katze', '🐱', 'fisch', []], ['schwein', '🐖', 'kartoffel', ['apfel', 'mais', 'karotte']]];
+const FUCFG = [null, 2, 3, 4];
+async function gFuettern(ctx, n) {
+  let last = '';
+  for (let t = 0; t < n; t++) {
+    if (t > 0 && ctx.timeUp()) break;
+    frame();
+    const L = ctx.level(), k = FUCFG[L];
+    let a; do { a = pick(FRISST); } while (a[0] === last); last = a[0];
+    svgBox(`<svg viewBox="0 0 600 200"><path d="M10 190 L10 60 M590 190 L590 60 M10 90 H590 M10 150 H590" stroke="#8d6e63" stroke-width="16" stroke-linecap="round"/>${[110, 210, 310, 410, 510].map(x => `<line x1="${x}" y1="60" x2="${x}" y2="190" stroke="#8d6e63" stroke-width="12"/>`).join('')}</svg>`, 860, 430, 600, 200).style.pointerEvents = 'none';
+    const animal = emoBox(a[1], 980, 260, 300); animal.style.zIndex = 4;
+    const bad = Object.keys(FUTTER).filter(f => f !== a[2] && !a[3].includes(f));
+    const opts = shuffle([a[2], ...shuffle(bad).slice(0, k - 1)]);
+    const xs = { 2: [200, 470], 3: [130, 350, 570], 4: [90, 280, 470, 660] }[k];
+    const foods = opts.map((f, i) => { const nd = emoBox(FUTTER[f][0], xs[i], 560, 150); nd._f = f; nd.animate([{ scale: 0 }, { scale: 1 }], { duration: 300, delay: i * 70, fill: 'backwards' }); return nd; });
+    const right = foods.find(x => x._f === a[2]);
+    setTask('futter_' + a[0], `<div class="emo big">${a[1]}</div><div class="emo big">❓</div>`);
+    let errors = 0;
+    const p = G(new Promise(res => {
+      for (const nd of foods) Drag.addItem(nd, async (td, tn, it) => {
+        if (nd._f === a[2]) {
+          it.locked = true; const r = lrect(animal); await moveTo(nd, r.cx - 140, r.cy - 20, 300);
+          nd.animate([{ scale: 1, opacity: 1 }, { scale: .2, opacity: 0 }], { duration: 500, fill: 'forwards' });
+          for (let i = 0; i < 3; i++) setTimeout(() => { SFX.noise(.07, .06, 900); anim(animal, 'bounce', 300); }, i * 220);
+          sparkles(r.cx, r.cy, 6, '💛'); res(); return true;
+        }
+        errors++; anim(animal, 'shake', 500); SFX.soft(); await G(say('futter_nein_' + a[0])).catch(() => {});
+        if (errors >= 2) { glow(right); demoDrag(right, animal); }
+        return false;
+      });
+      Drag.addTarget(animal, { id: 'tier', margin: 60 });
+    }));
+    if (isFirst(t, 'fuettern')) wait(2600).then(() => { if (right.classList.contains('item')) demoDrag(right, animal); }).catch(() => {});
+    await p; glow(right, false);
+    await say('futter_ok_' + a[0]); ctx.report(errors); await wait(400);
+  }
+}
+
+/* B4) Feld abernten mit dem Mähdrescher (Wischen, Ausdauer) */
+const ERCFG = [null, { r: 75, thr: .6 }, { r: 60, thr: .7 }, { r: 48, thr: .8 }];
+async function gErnten(ctx, n) {
+  for (let t = 0; t < n; t++) {
+    if (t > 0 && ctx.timeUp()) break;
+    frame();
+    const L = ctx.level(), c = ERCFG[L];
+    const FX = 200, FY = 300, FW = 1200, FH = 520;
+    let stub = ''; for (let i = 0; i < 300; i++) { const x = rnd(0, FW), y = rnd(0, FH); stub += `<line x1="${x}" y1="${y}" x2="${x + rnd(-3, 3)}" y2="${y - 12}" stroke="#bfa36a" stroke-width="3"/>`; }
+    svgBox(`<svg viewBox="0 0 ${FW} ${FH}"><rect width="${FW}" height="${FH}" rx="40" fill="#e6d29a" ${sw(6)}/>${stub}</svg>`, FX, FY, FW, FH).style.pointerEvents = 'none';
+    const cv = E('canvas'); cv.width = FW; cv.height = FH; put(cv, FX, FY, FW, FH); cv.style.zIndex = 3; cv.style.touchAction = 'none';
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    g.fillStyle = '#f2c14e'; g.beginPath(); g.roundRect ? g.roundRect(0, 0, FW, FH, 40) : g.rect(0, 0, FW, FH); g.fill();
+    for (let i = 0; i < 1400; i++) { const x = Math.random() * FW, y = Math.random() * FH; g.strokeStyle = pick(['#d9a521', '#f7d26a', '#c98f12']); g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-4, 4), y - rnd(14, 26)); g.stroke(); }
+    const count = () => { const d = g.getImageData(0, 0, FW, FH).data; let k = 0; for (let i = 3; i < d.length; i += 40) if (d[i] > 40) k++; return k; };
+    const total = count();
+    const MW = 260, MH = MW * 240 / 384;
+    const md = vehOn(svgBox(vehSvg('maehdrescher'), FX - 280, FY + 120, MW, MH, 'veh'), 'maehdrescher'); md.style.zIndex = 8; md.style.pointerEvents = 'none';
+    setTask('ernten', pic(vehSvg('maehdrescher'), 120, 76) + ARR + '<div class="emo big">🌾</div>');
+    let done = false, moves = 0, last = Date.now(), lx = null, ly = null, face = 1;
+    const p = G(new Promise(res => {
+      let down = false;
+      const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * FW / r.width, (e.clientY - r.top) * FH / r.height]; };
+      const cut = (x, y) => {
+        if (lx !== null) { if (x < lx - 2) face = -1; else if (x > lx + 2) face = 1; }
+        g.globalCompositeOperation = 'destination-out'; g.lineCap = 'round'; g.lineWidth = c.r * 2;
+        g.beginPath(); g.moveTo(lx ?? x, ly ?? y); g.lineTo(x, y); g.stroke(); g.beginPath(); g.arc(x, y, c.r, 0, 7); g.fill();
+        lx = x; ly = y; last = Date.now();
+        md.style.left = FX + x - MW / 2 + 'px'; md.style.top = FY + y - MH * .6 + 'px'; md.querySelector('svg').style.transform = face < 0 ? 'scaleX(-1)' : '';
+        md.classList.add('driving'); clearTimeout(md._t); md._t = setTimeout(() => md.classList.remove('driving'), 300);
+        if (++moves % 4 === 0) puff(FX + x - face * 90, FY + y + 10, 1, 'chaff', -face * 40);
+        if (moves % 6 === 0 && 1 - count() / total >= c.thr) { done = true; res(); }
+        SFX.dig();
+      };
+      cv.addEventListener('pointerdown', e => { if (done) return; e.preventDefault(); down = true; try { cv.setPointerCapture(e.pointerId); } catch (x) {} const [x, y] = pos(e); lx = null; cut(x, y); });
+      cv.addEventListener('pointermove', e => { if (!down || done) return; const [x, y] = pos(e); cut(x, y); });
+      const up = () => { down = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    }));
+    SFX.engine(1.2); await G(drive(md, FX + 40, FY + 120, 1200, 'ease-out'));
+    if (isFirst(t, 'ernten')) wait(800).then(() => { if (!done) demoWipe(FX + FW / 2, FY + FH / 2); }).catch(() => {});
+    (async () => { while (!done) { await wait(1000); if (!done && Date.now() - last > 8000) { last = Date.now(); speak('ernten_hint'); demoWipe(FX + FW / 2, FY + FH / 2); } } })().catch(() => {});
+    await p;
+    cv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, fill: 'forwards' });
+    // Korn in den Anhänger
+    const tr = vehOn(vehNode('traktor', 1700, 880, 260), 'traktor'); tr.style.zIndex = 9;
+    SFX.engine(1.2); await G(drive(tr, 1150, parseFloat(tr.style.top), 1200, 'ease-out'));
+    await G(drive(md, 900, 620, 900));
+    for (let i = 0; i < 14; i++) setTimeout(() => puff(1000 + rnd(-20, 20), 640 + i * 6, .7, 'chaff', 120), i * 80);
+    SFX.noise(1, .05, 700); await wait(1200);
+    await say('ernten_ok'); await praise(); ctx.report(0); await wait(400);
+  }
+}
+
+/* B5) Tiere in den Stall – sortieren */
+const STALL = [['kuh', '🐄'], ['schaf', '🐑'], ['schwein', '🐖'], ['huhn', '🐔']];
+const SLCFG = [null, 2, 3, 4];
+async function gStall(ctx, n) {
+  let built = 0, pens = [], lastA = [];
+  for (let t = 0; t < n; t++) {
+    if (t > 0 && ctx.timeUp()) break;
+    const L = ctx.level(), kinds = STALL.slice(0, SLCFG[L]);
+    if (built !== L) {
+      frame(); built = L;
+      const W = { 2: 420, 3: 330, 4: 270 }[kinds.length], gap = 30, x0 = 1560 - kinds.length * (W + gap);
+      pens = kinds.map(([id, em], i) => {
+        const x = x0 + i * (W + gap);
+        const pn = svgBox(`<svg viewBox="0 0 300 220"><rect x="8" y="60" width="284" height="150" rx="10" fill="#c5e1a5" ${sw(5)}/><path d="M8 100 H292 M8 160 H292" stroke="#8d6e63" stroke-width="12"/>${[8, 78, 150, 222, 292].map(px => `<line x1="${px}" y1="50" x2="${px}" y2="212" stroke="#8d6e63" stroke-width="12" stroke-linecap="round"/>`).join('')}<rect x="90" y="4" width="120" height="64" rx="10" fill="#fff" ${sw(4)}/></svg>`, x, 420, W, W * 220 / 300);
+        const sign = emoBox(em, x + W / 2 - W * .16, 420 + 2, W * .32); sign.style.zIndex = 4; sign.style.pointerEvents = 'none';
+        pn._id = id; pn._n = 0; return pn;
+      });
+      sandHeap(30, 520, 380, 130);
+    }
+    Drag.reset();
+    let a; do { a = pick(kinds); } while (lastA.length >= 2 && lastA.slice(-2).every(x => x === a[0])); lastA.push(a[0]);
+    const an = emoBox(a[1], 140, 380, 170); an.animate([{ scale: 0 }, { scale: 1 }], 300); SFX.pop();
+    const right = pens.find(p => p._id === a[0]);
+    setTask('stall_' + a[0], `<div class="emo big">${a[1]}</div>` + ARR + '<div class="emo big">🏠</div>');
+    let errors = 0;
+    const p = G(new Promise(res => {
+      Drag.addItem(an, async (td, tn, it) => {
+        if (td.id === a[0]) {
+          it.locked = true; const r = lrect(tn), k = tn._n++ % 4, s = r.w * .26;
+          await moveTo(an, r.x + 20 + k * (r.w - 40) / 4, r.y + r.h * .45, 300);
+          an.style.width = an.style.height = s + 'px'; an.style.fontSize = Math.round(s * .82) + 'px'; an.classList.remove('item', 'sel', 'glow');
+          if (k === 3) setTimeout(() => { [...stage.querySelectorAll('.emo')].filter(e => e._pen === tn).forEach(e => e.remove()); }, 600);
+          an._pen = tn; anim(tn, 'happy', 900); res(); return true;
+        }
+        errors++; anim(tn, 'shake', 500); SFX.soft();
+        if (errors >= 2) { glow(right); speak('hint'); demoDrag(an, right); } else speak(S.prompt);
+        return false;
+      });
+      pens.forEach(pn => Drag.addTarget(pn, { id: pn._id, margin: 30 }));
+    }));
+    if (isFirst(t, 'stall')) wait(2400).then(() => { if (an.classList.contains('item')) demoDrag(an, right); }).catch(() => {});
+    await p; glow(right, false);
+    SFX.ok(); await say('tier_das_' + a[0]); ctx.report(errors); await wait(200);
+  }
+}
+
+Object.assign(RTHEME, { bauernhof: {
+  go: '🐥', no: '🐝',
+  back: () => `<rect x="290" y="250" width="1020" height="620" rx="60" fill="#c5e1a5" ${sw(6)}/>`,
+  cell: () => `<svg viewBox="0 0 100 100"><rect x="6" y="30" width="88" height="62" rx="14" fill="#f2c14e" ${sw(5)}/><path d="M10 50 H90 M10 70 H90" stroke="#c98f12" stroke-width="4"/></svg>`
+} });
+Object.assign(PH, {
+  hallo_bauernhof: 'Hallo! Ich bin Toni, der Traktor. Komm mit auf den Bauernhof!', tap_bauernhof: 'Hallo {name}! Ich bin Toni, der Traktor.',
+  ende_bauernhof: 'Puh, das war viel Arbeit auf dem Hof. Ich fahre in die Scheune und schlafe. Bis bald, {name}!',
+  schlaf_bauernhof: 'Der Traktor schläft jetzt und ist in der Scheune.',
+  badge_done_bauernhof: 'Toll! Du bekommst das Bauernhof-Abzeichen!', badge_name_bauernhof: 'Das Bauernhof-Abzeichen',
+  alle_bis_morgen: 'Jetzt sind alle Fahrzeuge müde. Gute Nacht und bis morgen, {name}!',
+  intro_hofladen: 'Willkommen im Hofladen! Hier verkauft der Bauer frische Sachen vom Hof. Kaufst du ein?',
+  laden_zahl: 'Leg die Münzen auf den Teller.', laden_zuviel: 'Oh, das ist zu viel. Die Münze bekommst du zurück.', laden_danke: 'Danke schön und tschüss!',
+  intro_tierstimmen: 'Auf dem Bauernhof wohnen viele Tiere. Hör mal, wer da ruft!',
+  intro_fuettern: 'Die Tiere haben Hunger! Was frisst wer?',
+  intro_ernten: 'Das Korn ist reif! Wir ernten mit dem Mähdrescher.', ernten: 'Fahr mit dem Mähdrescher über das ganze Feld!', ernten_hint: 'Wisch mit dem Finger über das Korn!', ernten_ok: 'Geschafft! Das Korn kommt in den Anhänger.',
+  intro_stall: 'Die Tiere wollen schlafen. Bring jedes Tier in seinen Stall!',
+  intro_malen_bauernhof: 'Jetzt darfst du Toni bunt anmalen!',
+  intro_react_bauernhof: 'Die Küken verstecken sich im Heu. Findest du sie schnell?', react_bauernhof: 'Wenn ein Küken aus dem Heu guckt, tipp es ganz schnell an!', react_no_bauernhof: 'Aber die Biene nicht, die summt nur!'
+});
+for (const [id, , akk, nom] of SHOP) { PH['laden_kauf_' + id] = 'Kauf ' + akk + '!'; PH['laden_das_' + id] = 'Das ist ' + nom + '.'; }
+['einen', 'zwei', 'drei', 'vier', 'fünf'].forEach((w, i) => PH['kostet_' + (i + 1)] = 'Das macht ' + w + ' Euro.');
+{ const Z = ['einen', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn'];
+  for (let i = 1; i <= 10; i++) { PH['laden_geld_' + i] = 'In deinem Geldbeutel sind ' + Z[i - 1] + ' Euro. Mehr Geld hast du nicht.'; PH['laden_wahl_' + i] = 'Du hast noch ' + Z[i - 1] + ' Euro. Was kannst du dir dafür kaufen?'; PH['laden_rest_' + i] = 'Du hast noch ' + Z[i - 1] + ' Euro übrig.'; }
+  PH.laden_geld_1 = 'In deinem Geldbeutel ist ein Euro. Mehr Geld hast du nicht.'; }
+Object.assign(PH, { laden_teuer: 'Das ist zu teuer. So viel Geld hast du nicht mehr.', laden_leer: 'Jetzt ist dein Geldbeutel leer. Alles ausgegeben!', laden_sparen: 'Den Rest sparen wir für das nächste Mal.', laden_wechsel: 'Du bekommst Wechselgeld zurück.' });
+
+for (const [id, , laut, art] of TIERE) { PH['tier_wo_' + id] = 'Wer macht ' + laut + '?'; PH['tier_das_' + id] = art + ' macht ' + laut + '.'; }
+{ const ART = { kuh: 'die Kuh', schaf: 'das Schaf', hase: 'der Hase', huhn: 'das Huhn', pferd: 'das Pferd', hund: 'der Hund', katze: 'die Katze', schwein: 'das Schwein' };
+  for (const [id, , f] of FRISST) { const a = ART[id], A = a[0].toUpperCase() + a.slice(1); PH['futter_' + id] = 'Was frisst ' + a + '?'; PH['futter_ok_' + id] = 'Mmh! ' + A + ' frisst gerne ' + FUTTER[f][1] + '.'; PH['futter_nein_' + id] = 'Das mag ' + a + ' nicht.'; }
+  for (const [id] of STALL) PH['stall_' + id] = 'Wo wohnt ' + ART[id] + '?'; }
+
+/* T) Teilen ist toll – gerecht verteilen (je Figur eigenes Motiv) */
+const TCF = [null, { k: 2, per: 1 }, { k: 2, per: 2 }, { k: 3, per: 2 }, { k: 4, per: 2 }];
+const TEILEN = {
+  bagger: { who: ['👷', '👷‍♀️', '👷🏽', '👷🏼‍♀️'], item: '🥪' },
+  feuerwehr: { who: ['👨‍🚒', '👩‍🚒', '🧑🏽‍🚒', '👩🏼‍🚒'], item: '🍪' },
+  polizei: { who: ['👮', '👮‍♀️', '👮🏽', '👮🏼‍♀️'], item: '🥨' },
+  heli: { who: ['🧒', '👧', '👦🏽', '👧🏼'], item: '🎈' },
+  bauernhof: { who: ['🐰', '🐇', '🐰', '🐇'], item: '🥕' }
+};
+async function gTeilen(ctx, n, ch) {
+  const th = TEILEN[ch];
+  for (let t = 0; t < n; t++) {
+    if (t > 0 && ctx.timeUp()) break;
+    frame();
+    const L = ctx.level(), c = TCF[L], total = c.k * c.per;
+    const xs = { 2: [820, 1220], 3: [700, 1010, 1320], 4: [620, 860, 1100, 1340] }[c.k];
+    const counts = xs.map(() => 0), zones = [], moods = [], plates = [];
+    xs.forEach((x, i) => {
+      emoBox(th.who[i], x - 85, 250, 170).style.zIndex = 4;
+      const md = emoBox('😢', x + 40, 220, 76); md.style.zIndex = 5; moods.push(md);
+      plates.push(svgBox(`<svg viewBox="0 0 220 70"><ellipse cx="110" cy="38" rx="104" ry="28" fill="#fff" ${sw(5)}/></svg>`, x - 110, 470, 220, 70));
+      const z = put(E('div', 'zone'), x - 115, 220, 230, 340); z.style.zIndex = 6; zones.push(z);
+    });
+    svgBox(`<svg viewBox="0 0 420 300"><path d="M10 40 L410 40 L380 290 L40 290Z" fill="#ef9a9a" ${sw(6)}/><path d="M60 40 L60 290 M140 40 L140 290 M220 40 L220 290 M300 40 L300 290 M10 120 H405 M10 200 H395" stroke="#fff" stroke-width="10" opacity=".7"/></svg>`, 60, 400, 420, 300).style.zIndex = 1;
+    const items = Array.from({ length: total }, (_, i) => { const it = emoBox(th.item, 90 + (i % 4) * 90, 420 + Math.floor(i / 4) * 110, 110); it.style.zIndex = 8; it.animate([{ scale: 0 }, { scale: 1 }], { duration: 250, delay: i * 60, fill: 'backwards' }); return it; });
+    setTask('teilen', `<div class="emo big">${th.item}</div>` + ARR + `<div class="emo" style="font-size:70px">${th.who[0]}</div><div class="arr">=</div><div class="emo" style="font-size:70px">${th.who[1]}</div>`);
+    let errors = 0, given = 0;
+    const minIdx = () => counts.indexOf(Math.min(...counts));
+    const p = G(new Promise(res => {
+      for (const it of items) Drag.addItem(it, async (td, tn, dr) => {
+        const i = td.i;
+        if (counts[i] > Math.min(...counts)) {
+          errors++; anim(tn, 'shake', 450); SFX.soft(); await G(say('teilen_schon')).catch(() => {});
+          if (errors >= 2) { const m = minIdx(); glow(moods[m]); demoDrag(items.find(x => x.classList.contains('item')) || it, zones[m]); }
+          return false;
+        }
+        dr.locked = true; const k = counts[i]++; given++; td.cnt = counts[i];
+        await moveTo(it, xs[i] - 90 + k * 60, 455, 260);
+        it.style.width = it.style.height = '76px'; it.style.fontSize = '62px'; it.classList.remove('item', 'sel', 'glow');
+        moods.forEach(g => glow(g, false));
+        moods[i].textContent = counts[i] >= c.per ? '😄' : '🙂'; anim(moods[i], 'bounce', 600); SFX.pop();
+        if (given === total) setTimeout(res, FAST ? 10 : 500); else if (Math.random() < .5) speak('teilen_danke');
+        return true;
+      });
+      zones.forEach((z, i) => Drag.addTarget(z, { i, cnt: 0, margin: 20 }));
+    }));
+    if (isFirst(t, ctx.id)) wait(2600).then(() => { if (!given) demoDrag(items[0], zones[0]); }).catch(() => {});
+    await p;
+    SFX.ok(); vib(); xs.forEach(x => sparkles(x, 300, 5, '❤️'));
+    await say('teilen_jeder_' + c.per); await say('teilen_toll');
+    ctx.report(errors > 1 ? 1 : 0); await wait(500);
+  }
+}
+
+Object.assign(PH, {
+  intro_teilen_bagger: 'Brotzeit auf der Baustelle! Bruno hat Brote dabei. Teilen macht Spaß! Gib jedem Bauarbeiter gleich viel.',
+  intro_teilen_feuerwehr: 'Pause in der Feuerwache! Flo hat Kekse mitgebracht. Teilen macht Spaß! Gib jedem gleich viel.',
+  intro_teilen_polizei: 'Paula hat Brezeln für ihre Kollegen dabei. Teilen macht Spaß! Gib jedem gleich viel.',
+  intro_teilen_heli: 'Hanna bringt Luftballons für die Kinder im Krankenhaus. Teilen macht Spaß! Gib jedem gleich viel.',
+  intro_teilen_bauernhof: 'Die Hasen haben Hunger. Toni hat Karotten dabei. Teilen macht Spaß! Gib jedem Hasen gleich viel.',
+  teilen: 'Gib jedem gleich viel!', teilen_schon: 'Der hat schon mehr. Wer hat noch weniger?', teilen_danke: 'Danke!',
+  teilen_jeder_1: 'Jeder hat jetzt eins.', teilen_jeder_2: 'Jeder hat jetzt zwei.', teilen_jeder_3: 'Jeder hat jetzt drei.',
+  teilen_toll: 'Super! Alle haben gleich viel. Teilen ist toll!'
+});
 const GAMES = { graben: gGraben, zaehlen: gZaehlen, farben: gFarben, gross: gGross, formen: gFormen, fahrzeug: gFahrzeug, praepos: gPraepos, reihe: gReihe, memory: gMemory,
   loeschen: gLoeschen, leiter: gLeiter, ausruestung: gAusruestung, ampel: gAmpel, suchbild: gSuchbild, schatten: gSchatten, landen: gLanden, teddy: gTeddy, koffer: gKoffer,
   malen_bagger: (c, n) => gMalen(c, n, 'bagger'), malen_feuerwehr: (c, n) => gMalen(c, n, 'feuerwehr'), malen_polizei: (c, n) => gMalen(c, n, 'polizei'), malen_heli: (c, n) => gMalen(c, n, 'heli'),
   react_bagger: (c, n) => reactGame(c, n, 'bagger'), react_feuerwehr: (c, n) => reactGame(c, n, 'feuerwehr'), react_polizei: (c, n) => reactGame(c, n, 'polizei'), react_heli: (c, n) => reactGame(c, n, 'heli'),
+  react_bauernhof: (c, n) => reactGame(c, n, 'bauernhof'), malen_bauernhof: (c, n) => gMalen(c, n, 'traktor'), hofladen: gHofladen, tierstimmen: gTierstimmen,
+  teilen_bagger: (c, n) => gTeilen(c, n, 'bagger'), teilen_feuerwehr: (c, n) => gTeilen(c, n, 'feuerwehr'), teilen_polizei: (c, n) => gTeilen(c, n, 'polizei'), teilen_heli: (c, n) => gTeilen(c, n, 'heli'), teilen_bauernhof: (c, n) => gTeilen(c, n, 'bauernhof'), fuettern: gFuettern, ernten: gErnten, stall: gStall,
   stupsen: gStupsen, wasserbomben: gWasserbomben, schlauch: gSchlauch, fahren: gFahren, nachmachen: gNachmachen, pakete: gPakete, flug: gFlug };
 
 /* =========================================================
@@ -2458,7 +2857,8 @@ function pickStations(ch) {
   const all = GAME_IDS.filter(g => GAME_META[g].ch === ch);
   let en = all.filter(g => SET.games[g]); if (!en.length) en = all.slice(0, 1);
   const n = SET.stations, out = []; let rest = en.slice();
-  if (ch === 'bagger' && SET.warmup && en.includes('graben')) { out.push('graben'); rest = rest.filter(g => g !== 'graben'); }
+  const first = { bagger: SET.warmup ? 'graben' : null, bauernhof: 'hofladen' }[ch];
+  if (first && en.includes(first)) { out.push(first); rest = rest.filter(g => g !== first); }
   const last = (P.lastBy && P.lastBy[ch]) || [];
   let pool = shuffle(rest).sort((a, b) => (last.includes(a) ? 1 : 0) - (last.includes(b) ? 1 : 0));
   while (out.length < n) { if (!pool.length) pool = shuffle(rest.length ? rest : en); out.push(pool.shift()); }
@@ -2521,6 +2921,17 @@ async function endScene(ch, proj) {
   put(E('div', 'zzz', 'z'), 1290, 380); setTimeout(() => put(E('div', 'zzz', 'Z'), 1330, 350), 800);
   await say('ende_' + ch); await wait(1800);
 }
+async function byeScene() {
+  frame({ bubble: false, cones: false });
+  put(E('div', 'night'), -600, 0, 2800, 900);
+  const moon = emoBox('🌙', 1380, 40, 130); moon.style.zIndex = 2;
+  for (let i = 0; i < 7; i++) { const st = emoBox('✨', rnd(80, 1500), rnd(40, 260), 44); st.style.zIndex = 2; st.style.opacity = .8; }
+  const W = 260, gap = 26, x0 = (1600 - CHAR_IDS.length * (W + gap) + gap) / 2;
+  const nodes = CHAR_IDS.map((ch, i) => { const v = CHARS[ch].veh, [vw, vh, gr] = VB[v], h = W * vh / vw; const nd = vehOn(svgBox(vehSvg(v), x0 + i * (W + gap), 640 - h * gr, W, h, 'veh idle sleepy'), v); nd.style.zIndex = 3; return nd; });
+  await wait(600);
+  for (const nd of nodes) { anim(nd, 'happy', 700); SFX.yawn(); const r = lrect(nd); put(E('div', 'zzz', 'z'), r.cx, r.y - 40); await wait(380); }
+  await say('alle_bis_morgen'); await wait(1800);
+}
 async function runSession(ch) {
   if (S.inSession) return;
   if (!canPlay(ch)) { showStart(); return; }
@@ -2547,6 +2958,7 @@ async function runSession(ch) {
     if (isB) { SET.projIdx++; saveS(); P.album.push({ p: proj, d: today() }); } else P.album.push({ p: 'badge', ch, d: today() });
     P.lastBy = P.lastBy || {}; P.lastBy[ch] = st; saveP();
     await endScene(ch, proj);
+    if (SET.limitOn && sleepState().all) await byeScene();
   } catch (e) {
     if (e === ABORT) return;
     console.error(e);
@@ -2632,13 +3044,15 @@ function showAlbum(page = 0) {
    ========================================================= */
 let mediaStream = null, recNow = null;
 const VGROUPS = [
+  ['Teilen ist toll', /^(intro_teilen|teilen)/],
   ['Bruno: Begrüßung, Bauen & Ende', /^(hallo_bagger|tap_bagger|heute_|st_\d|done_|ende_bagger|schlaf_bagger|album|name_)/],
   ['Feuerwehr Flo', /(feuerwehr|loeschen|leiter|ausruestung|^aus_|werfen|wasserbomben|schlauch|ges_tropfen)/],
   ['Polizei Paula', /(polizei|ampel|suchbild|^such_|schatten|fahren|^nach|spur_hint|ges_stern|weg_anders)/],
   ['Hubschrauber Hanna', /(heli|landen|teddy|koffer|^kof_|pakete|paket_|flug|ges_ballon)/],
+  ['Traktor Toni (Bauernhof)', /(bauernhof|hofladen|^laden_|^kostet_|^tier_|tierstimmen|futter|fuettern|ernten|stall)/],
   ['Ausmalen & Farbnamen', /^(malen|col_|intro_malen|bild_name)/],
   ['Steine stupsen', /stupsen/],
-  ['Alle Figuren', /^(ein_\d|alle_schlafen|andere_wach)$/],
+  ['Alle Figuren', /^(ein_\d|alle_schlafen|andere_wach|alle_bis_morgen)$/],
   ['Lob & Hilfe', /^(lob\d|hint)$/],
   ['Ausgraben', /^(intro_graben|graben|found_)/],
   ['Zählen', /^(intro_zaehlen|zaehlen|lob_zaehlen|n\d)/],
@@ -2674,7 +3088,7 @@ function renderParent() {
  <div class="row"><label>Stationen pro Session</label>${sel('pSt', [[2, '2'], [3, '3 (empfohlen)'], [4, '4']], SET.stations)}</div>
  <div class="row"><label>Länge der Stationen</label>${sel('pLen', [['kurz', 'kurz'], ['normal', 'normal'], ['lang', 'lang']], SET.length)}</div>
  <div class="row"><label>Höchstens Minuten pro Session</label>${sel('pMax', [[5, '5'], [8, '8'], [10, '10'], [12, '12'], [15, '15']], SET.maxMin)}</div>
- <div class="row"><label for="pLimit">Schlafenszeit: 1 Runde pro 12 Stunden. Danach ist noch 1 Runde mit einer anderen Figur möglich, dann schlafen alle.</label><input type="checkbox" id="pLimit" ${SET.limitOn ? 'checked' : ''}></div>
+ <div class="row"><label for="pLimit">Schlafenszeit: pro 12 Stunden 2 Fahrzeuge (jedes einmal). Danach schlafen alle und sagen „Bis morgen“.</label><input type="checkbox" id="pLimit" ${SET.limitOn ? 'checked' : ''}></div>
  <div class="row"><label>Für heute festlegen</label>${sel('pToday', [[0, 'normale Regel'], [1, '1 Runde'], [2, '2 Runden'], [3, '3 Runden'], [4, '4 Runden'], [5, '5 Runden'], [99, 'unbegrenzt']], todayVal)}</div>
  <div class="row"><label><b>Jetzt:</b> ${esc(status)}</label><button id="pWake">Alle aufwecken</button></div>
  <div class="row"><label for="pWarm">Mit „Ausgraben“ aufwärmen</label><input type="checkbox" id="pWarm" ${SET.warmup ? 'checked' : ''}></div>
