@@ -57,10 +57,10 @@ Auf dem Startbildschirm wischst du zwischen den vier Figuren hin und her. Pfeile
 | Hubschrauber | Pakete abwerfen | Timing, Fallen beobachten | 3 |
 | Hubschrauber | Zum Krankenhaus fliegen | Vorschreib-Übung; ab Stufe 3 Abzweigung: Krankenhaus finden | 4 |
 
-| Alle fünf | Teilen ist toll | Brote, Kekse, Brezeln, Ballons, Karotten gerecht verteilen: wer mehr hat, bekommt erst wieder etwas, wenn alle gleich viel haben | 4 |
+| Alle fünf | Teilen ist toll *(kommt bevorzugt, in ca. 85 % der Runden)* | Brote, Kekse, Brezeln, Ballons, Karotten gerecht verteilen: wer mehr hat, bekommt erst wieder etwas, wenn alle gleich viel haben | 4 |
 | Alle fünf | Reaktion | Hamster, Feuer, Blaulicht, Winken, Küken: schnell antippen, Stufe 4 mit Nicht-Antippen | 4 |
 | Traktor | Hofladen *(immer zuerst)* | Einkaufen mit begrenztem Geld: Der Geldbeutel wird leer, zu Teures geht nicht mehr; Stufe 4 mit 2-Euro-Münzen und Wechselgeld | 4 |
-| Traktor | Wer macht Muh? | Tiere und ihre Laute | 3 |
+| Traktor | Wer macht Muh? *(standardmäßig aus)* | Tiere und ihre Laute | 3 |
 | Traktor | Tiere füttern | Wer frisst was | 3 |
 | Traktor | Feld abernten | Mit dem Mähdrescher übers Feld wischen, Korn in den Anhänger | 3 |
 | Traktor | Tiere in den Stall | Sortieren nach Art | 3 |

@@ -274,13 +274,14 @@ const DEF_SET = {
   games: { graben: true, zaehlen: true, farben: true, gross: true, formen: true, fahrzeug: true, praepos: false, reihe: false, memory: true,
     loeschen: true, leiter: true, ausruestung: true, ampel: true, suchbild: true, schatten: true, landen: true, teddy: true, koffer: true,
     malen_bagger: true, stupsen: true, malen_feuerwehr: true, wasserbomben: true, schlauch: true, malen_polizei: true, fahren: true, nachmachen: true, malen_heli: true, pakete: true, flug: true, react_bagger: true, react_feuerwehr: true, react_polizei: true, react_heli: true,
-    hofladen: true, tierstimmen: true, fuettern: true, ernten: true, stall: true, malen_bauernhof: true, react_bauernhof: true, teilen_bagger: true, teilen_feuerwehr: true, teilen_polizei: true, teilen_heli: true, teilen_bauernhof: true },
+    hofladen: true, tierstimmen: false, fuettern: true, ernten: true, stall: true, malen_bauernhof: true, react_bauernhof: true, teilen_bagger: true, teilen_feuerwehr: true, teilen_polizei: true, teilen_heli: true, teilen_bauernhof: true },
   projIdx: 0, limitOn: true, todayN: { d: '', n: 0 }, wakeAll: 0, lastChar: 'bagger'
 };
 function loadJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ? v : d; } catch (e) { return d; } }
 let SET = Object.assign({}, DEF_SET, loadJSON('eb.set', {}));
 SET.games = Object.assign({}, DEF_SET.games, SET.games || {});
 if ((SET.v || 1) < 2) { SET.games.memory = true; SET.v = 2; } /* Update: Memory jetzt ab 2 Jahren */
+if (SET.v < 3) { SET.games.tierstimmen = false; SET.v = 3; } /* Update: Tierstimmen aus (gibt es als Buch) */
 let P = loadJSON('eb.p', {});
 function initP() {
   P.games = P.games || {}; P.sessions = P.sessions || []; P.runs = P.runs || []; P.lastBy = P.lastBy || {}; P.album = P.album || []; P.lastStations = P.lastStations || [];
@@ -2853,12 +2854,16 @@ function sleepState() {
 function canPlay(ch) { return !sleepState().asleep.has(ch); }
 function fmtT(ts) { const d = new Date(ts), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); return (d.toDateString() === new Date().toDateString() ? '' : 'morgen ') + hm + ' Uhr'; }
 
+const TEILEN_P = 0.8;
 function pickStations(ch) {
   const all = GAME_IDS.filter(g => GAME_META[g].ch === ch);
   let en = all.filter(g => SET.games[g]); if (!en.length) en = all.slice(0, 1);
   const n = SET.stations, out = []; let rest = en.slice();
   const first = { bagger: SET.warmup ? 'graben' : null, bauernhof: 'hofladen' }[ch];
   if (first && en.includes(first)) { out.push(first); rest = rest.filter(g => g !== first); }
+  /* Teilen-Spiel kommt derzeit bevorzugt: in ca. 80 % der Runden, als zweites Spiel */
+  const tg = 'teilen_' + ch;
+  if (out.length < n && rest.includes(tg) && Math.random() < TEILEN_P) { out.push(tg); rest = rest.filter(g => g !== tg); }
   const last = (P.lastBy && P.lastBy[ch]) || [];
   let pool = shuffle(rest).sort((a, b) => (last.includes(a) ? 1 : 0) - (last.includes(b) ? 1 : 0));
   while (out.length < n) { if (!pool.length) pool = shuffle(rest.length ? rest : en); out.push(pool.shift()); }
